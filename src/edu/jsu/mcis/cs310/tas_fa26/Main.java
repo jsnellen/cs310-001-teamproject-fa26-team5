@@ -1,7 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 /*
-Ahmad Ogletree, Vehbi Bera Papuccu, 
+Ahmad Ogletree, Vehbi Bera Papuccu, Omer Avci
 */
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
