@@ -1,7 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 /*
-Ahmad Ogletree, Vehbi Bera Papuccu, Omer Avci ,Resh Vallukattil
+Ahmad Ogletree, Vehbi Bera Papuccu, Omer Avci ,Resh Vallukattil,Arun Kumar Yadav
 */
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
