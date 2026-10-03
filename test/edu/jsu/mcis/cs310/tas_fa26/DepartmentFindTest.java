@@ -1,6 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
+import edu.jsu.mcis.cs310.tas_fa26.dao.DepartmentDAO;
 import org.junit.*;
 import static org.junit.Assert.*;
 
