@@ -31,7 +31,6 @@ public class DepartmentDAO {
                 ps = conn.prepareStatement(QUERY_FIND);
                 ps.setInt(1, id);
                  
-
                 boolean hasresults = ps.execute();
 
                 if (hasresults) {
