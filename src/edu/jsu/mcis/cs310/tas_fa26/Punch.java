@@ -34,7 +34,7 @@ public class Punch {
         this.punchtype = punchtype;
         this.adjustmenttype = null;
     }
-
+    
     public Integer getId() {
         return id;
     }
