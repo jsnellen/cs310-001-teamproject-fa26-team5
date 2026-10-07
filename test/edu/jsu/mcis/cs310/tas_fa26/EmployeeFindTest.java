@@ -1,6 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.BadgeDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.EmployeeDAO;
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
 import org.junit.*;
 import static org.junit.Assert.*;
@@ -80,4 +81,37 @@ public class EmployeeFindTest {
 
     }
     
+    
+    @Test
+    public void testFindEmployee5() {
+        
+        EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Retrieve Employee from Database (by badge) */
+
+        Badge b = badgeDAO.find("4382D92D");
+        Employee e5 = employeeDAO.find(b);
+
+        /* Compare to Expected Values */
+        
+        assertEquals("ID #32: Alvarez, Laurie J (#4382D92D), Type: Full-Time, Department: Office, Active: 10/09/2015", e5.toString());
+
+    }
+    
+    @Test
+    public void testFindEmployee6() {
+        
+        EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Retrieve Employee from Database (by badge) */
+
+        Badge b = badgeDAO.find("CBDE17A7");
+        Employee e6 = employeeDAO.find(b);
+
+        /* Compare to Expected Values */
+        
+        assertEquals("ID #101: Fox, Nichole J (#CBDE17A7), Type: Full-Time, Department: Grinding, Active: 02/21/2016", e6.toString());
+    }
 }

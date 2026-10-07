@@ -40,6 +40,10 @@ public final class DAOFactory {
     return new DepartmentDAO(this);
     }
     
+    public EmployeeDAO getEmployeeDAO() {
+        return new EmployeeDAO(this);
+    }
+    
      public ShiftDAO getShiftDAO() {
         return new ShiftDAO(this);
     }

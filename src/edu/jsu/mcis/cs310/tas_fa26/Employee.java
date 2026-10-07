@@ -73,7 +73,7 @@ public class Employee {
 
         return "ID #" + id
                 + ": " + lastname + ", " + firstname + " " + middlename
-                + " (" + badge.getId() + "), Type: " + type
+                + " (#" + badge.getId() + "), Type: " + type
                 + ", Department: " + department.getDescription()
                 + ", Active: " + active.format(formatter);
     }
