@@ -8,23 +8,25 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 
 public class PunchDAO {
 
     private static final String QUERY_FIND =
             "SELECT * FROM event WHERE id = ?";
 
-    private static final String QUERY_LIST =
-            "SELECT * FROM event " +
-            "WHERE badgeid = ? " +
-            "AND timestamp >= ? " +
-            "AND timestamp < ? " +
-            "ORDER BY timestamp";
+    private static final String QUERY_AUTHORIZE =
+            "SELECT d.terminalid "
+            + "FROM employee e "
+            + "JOIN department d ON e.departmentid = d.id "
+            + "WHERE e.badgeid = ?";
+
+    private static final String QUERY_CREATE =
+            "INSERT INTO event "
+            + "(terminalid, badgeid, timestamp, eventtypeid) "
+            + "VALUES (?, ?, ?, ?)";
 
     private final DAOFactory daoFactory;
 
@@ -35,6 +37,7 @@ public class PunchDAO {
     public Punch find(int id) {
 
         Punch punch = null;
+
         PreparedStatement ps = null;
         ResultSet rs = null;
 
@@ -55,23 +58,17 @@ public class PunchDAO {
 
                     while (rs.next()) {
 
-                        int terminalid =
-                                rs.getInt("terminalid");
-
-                        String badgeid =
-                                rs.getString("badgeid");
+                        int terminalid = rs.getInt("terminalid");
+                        String badgeid = rs.getString("badgeid");
 
                         LocalDateTime originaltimestamp =
                                 rs.getTimestamp("timestamp")
                                   .toLocalDateTime();
 
-                        int eventtypeid =
-                                rs.getInt("eventtypeid");
+                        int eventtypeid = rs.getInt("eventtypeid");
 
                         Badge badge =
-                                daoFactory
-                                        .getBadgeDAO()
-                                        .find(badgeid);
+                                daoFactory.getBadgeDAO().find(badgeid);
 
                         EventType punchtype =
                                 EventType.values()[eventtypeid];
@@ -88,7 +85,6 @@ public class PunchDAO {
             }
 
         } catch (SQLException e) {
-
             throw new DAOException(e.getMessage());
 
         } finally {
@@ -113,167 +109,86 @@ public class PunchDAO {
         return punch;
     }
 
-    public ArrayList<Punch> list(Badge badge, LocalDate date) {
+    public int create(Punch punch) {
 
-        ArrayList<Punch> punches = new ArrayList<>();
+        if (punch == null
+                || punch.getTerminalid() == null
+                || punch.getBadge() == null
+                || punch.getBadge().getId() == null
+                || punch.getOriginaltimestamp() == null
+                || punch.getPunchtype() == null) {
+            return 0;
+        }
 
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+        Connection conn = daoFactory.getConnection();
+
+        if (conn == null) {
+            return 0;
+        }
 
         try {
 
-            Connection conn = daoFactory.getConnection();
+            int terminalid = punch.getTerminalid();
 
-            if (conn.isValid(0)) {
+            // Terminal zero represents an administrative entry.
+            boolean authorized = terminalid == 0;
 
-                LocalDateTime start =
-                        date.atStartOfDay();
+            if (!authorized) {
 
-                LocalDateTime end =
-                        date.plusDays(1).atStartOfDay();
+                try (PreparedStatement ps =
+                        conn.prepareStatement(QUERY_AUTHORIZE)) {
 
-                ps = conn.prepareStatement(QUERY_LIST);
+                    ps.setString(1, punch.getBadge().getId());
 
-                ps.setString(
-                        1,
-                        badge.getId()
-                );
+                    try (ResultSet rs = ps.executeQuery()) {
 
-                ps.setTimestamp(
-                        2,
-                        Timestamp.valueOf(start)
-                );
+                        if (rs.next()) {
+
+                            int departmentTerminal =
+                                    rs.getInt("terminalid");
+
+                            authorized = !rs.wasNull()
+                                    && terminalid == departmentTerminal;
+                        }
+                    }
+                }
+            }
+
+            if (!authorized) {
+                return 0;
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    QUERY_CREATE, Statement.RETURN_GENERATED_KEYS)) {
+
+                ps.setInt(1, terminalid);
+                ps.setString(2, punch.getBadge().getId());
 
                 ps.setTimestamp(
                         3,
-                        Timestamp.valueOf(end)
+                        Timestamp.valueOf(
+                                punch.getOriginaltimestamp().withNano(0)
+                        )
                 );
 
-                rs = ps.executeQuery();
+                // Uses the same enum mapping as find().
+                ps.setInt(4, punch.getPunchtype().ordinal());
 
-                while (rs.next()) {
+                if (ps.executeUpdate() == 1) {
 
-                    int id =
-                            rs.getInt("id");
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
 
-                    int terminalid =
-                            rs.getInt("terminalid");
-
-                    LocalDateTime originaltimestamp =
-                            rs.getTimestamp("timestamp")
-                              .toLocalDateTime();
-
-                    int eventtypeid =
-                            rs.getInt("eventtypeid");
-
-                    EventType punchtype =
-                            EventType.values()[eventtypeid];
-
-                    Punch punch =
-                            new Punch(
-                                    id,
-                                    terminalid,
-                                    badge,
-                                    originaltimestamp,
-                                    punchtype
-                            );
-
-                    punches.add(punch);
-                }
-
-                if (rs != null) {
-                    rs.close();
-                    rs = null;
-                }
-
-                if (ps != null) {
-                    ps.close();
-                    ps = null;
-                }
-
-                LocalDateTime nextDayStart =
-                        date.plusDays(1).atStartOfDay();
-
-                LocalDateTime nextDayEnd =
-                        date.plusDays(2).atStartOfDay();
-
-                ps = conn.prepareStatement(QUERY_LIST);
-
-                ps.setString(
-                        1,
-                        badge.getId()
-                );
-
-                ps.setTimestamp(
-                        2,
-                        Timestamp.valueOf(nextDayStart)
-                );
-
-                ps.setTimestamp(
-                        3,
-                        Timestamp.valueOf(nextDayEnd)
-                );
-
-                rs = ps.executeQuery();
-
-                if (rs.next()) {
-
-                    int id =
-                            rs.getInt("id");
-
-                    int terminalid =
-                            rs.getInt("terminalid");
-
-                    LocalDateTime originaltimestamp =
-                            rs.getTimestamp("timestamp")
-                              .toLocalDateTime();
-
-                    int eventtypeid =
-                            rs.getInt("eventtypeid");
-
-                    EventType punchtype =
-                            EventType.values()[eventtypeid];
-
-                    if (punchtype == EventType.CLOCK_OUT
-                            || punchtype == EventType.TIME_OUT) {
-
-                        Punch punch =
-                                new Punch(
-                                        id,
-                                        terminalid,
-                                        badge,
-                                        originaltimestamp,
-                                        punchtype
-                                );
-
-                        punches.add(punch);
+                        if (keys.next()) {
+                            return keys.getInt(1);
+                        }
                     }
                 }
             }
 
         } catch (SQLException e) {
-
-            throw new DAOException(e.getMessage());
-
-        } finally {
-
-            if (rs != null) {
-                try {
-                    rs.close();
-                } catch (SQLException e) {
-                    throw new DAOException(e.getMessage());
-                }
-            }
-
-            if (ps != null) {
-                try {
-                    ps.close();
-                } catch (SQLException e) {
-                    throw new DAOException(e.getMessage());
-                }
-            }
+            return 0;
         }
 
-        return punches;
+        return 0;
     }
 }
