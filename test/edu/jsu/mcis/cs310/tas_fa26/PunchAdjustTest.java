@@ -1,6 +1,9 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import edu.jsu.mcis.cs310.tas_fa26.dao.DAOFactory;
+import edu.jsu.mcis.cs310.tas_fa26.dao.PunchDAO;
+import edu.jsu.mcis.cs310.tas_fa26.dao.ShiftDAO;
+
 import org.junit.*;
 import static org.junit.Assert.*;
 
@@ -188,6 +191,38 @@ public class PunchAdjustTest {
         assertEquals("#ADD650A8 CLOCK OUT: TUE 09/11/2018 15:37:12", p7.printOriginal());
         assertEquals("#ADD650A8 CLOCK OUT: TUE 09/11/2018 15:30:00 (Shift Stop)", p7.printAdjusted());
 
+    }
+    
+    @Test
+    public void testAdjustPunchesShift1EarlyLunch() {
+        
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        
+        Shift s1 = shiftDAO.find(3);
+        
+        Punch p1 = punchDAO.find(487); // Interval Round After Shift (Out)
+        Punch p2 = punchDAO.find(1006); // No Adjustment On Time (In)
+        Punch p3 = punchDAO.find(2132); // Interval Round After Shift (Out)
+        Punch p4 = punchDAO.find(2847); // Lunch Adjustment (In)
+        
+        p1.adjust(s1);
+        p2.adjust(s1);
+        p3.adjust(s1);
+        p4.adjust(s1);
+        
+        assertEquals("#4382D92D CLOCK OUT: FRI 08/03/2018 16:05:56", p1.printOriginal());
+        assertEquals("#4382D92D CLOCK OUT: FRI 08/03/2018 16:00:00 (Interval Round)", p1.printAdjusted());
+        
+        assertEquals("#4382D92D CLOCK IN: FRI 08/10/2018 07:00:40", p2.printOriginal());
+        assertEquals("#4382D92D CLOCK IN: FRI 08/10/2018 07:00:00 (Shift Start)", p2.printAdjusted());
+        
+        assertEquals("#4382D92D CLOCK OUT: TUE 08/21/2018 17:55:25", p3.printOriginal());
+        assertEquals("#4382D92D CLOCK OUT: TUE 08/21/2018 18:00:00 (Interval Round)", p3.printAdjusted());
+        
+        assertEquals("#4382D92D CLOCK IN: TUE 08/28/2018 11:57:03", p4.printOriginal());
+        assertEquals("#4382D92D CLOCK IN: TUE 08/28/2018 12:00:00 (Lunch Stop)", p4.printAdjusted());
+        
     }
 
 }

@@ -1,7 +1,9 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.Locale;
 
 public class Punch {
@@ -33,6 +35,176 @@ public class Punch {
         this.adjustedtimestamp = null;
         this.punchtype = punchtype;
         this.adjustmenttype = null;
+    }
+    
+    public void adjust(Shift s) {
+        
+        if(s != null){
+
+            LocalTime originalTime = originaltimestamp.toLocalTime();
+            LocalTime adjustedTime = null;
+            
+            switch(punchtype){
+                case EventType.CLOCK_IN:
+                    
+                    //Early Clock In
+                    if(originalTime.isBefore(s.getShiftStart()) 
+                            && !originalTime.isBefore(s.getShiftStart().minusMinutes(s.getRoundInterval()))){
+                        
+                        adjustedTime = s.getShiftStart();
+                        adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                        
+                    }
+                    
+                    //Lunch Clock In
+                    else if(!originalTime.isBefore(s.getLunchStart()) 
+                            && !originalTime.isAfter(s.getLunchStop())){
+                        
+                        adjustedTime = s.getLunchStop();
+                        adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+
+                    }
+                    
+                    //Late Clock In Grace Period
+                    else if(originalTime.isAfter(s.getShiftStart())
+                            && !originalTime.isAfter(s.getShiftStart().plusMinutes(s.getGracePeriod()))){
+                        
+                        adjustedTime = s.getShiftStart();
+                        adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                    }
+                    
+                    //Late Clock In Dock Penalty
+                    else if(originalTime.isAfter(s.getShiftStart())
+                            && !originalTime.isAfter(s.getShiftStart().plusMinutes(s.getDockPenalty()))){
+                            
+                        adjustedTime = s.getShiftStart().plusMinutes(s.getDockPenalty());
+                        adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                        
+                    }
+                    
+                    //Even Interval
+                    else if(originalTime.getMinute() % s.getRoundInterval() == 0){
+                        
+                        adjustedTime = originaltimestamp.toLocalTime()
+                                .withSecond(0)
+                                .withNano(0);
+                        adjustmenttype = PunchAdjustmentType.NONE;
+                        
+                    }
+                    
+                    //Round Interval
+                    else{
+                        
+                        Integer minutesRounded = null;
+                        Integer timeInSeconds = originaltimestamp.getMinute()*60
+                                + originaltimestamp.getSecond();
+                        
+                        
+                        if(timeInSeconds % s.getRoundInterval()*60 
+                                <= s.getRoundInterval()/2){
+                            
+                            minutesRounded = -(originaltimestamp.getMinute() % s.getRoundInterval());
+                        }
+                        else{
+                            
+                            minutesRounded = s.getRoundInterval() 
+                                    - (originaltimestamp.getMinute() % s.getRoundInterval());
+                            
+                        }
+                        
+                        adjustedTime = originaltimestamp.toLocalTime()
+                                .plusMinutes(minutesRounded)
+                                .withSecond(0)
+                                .withNano(0);
+                        adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+                        
+                    }
+                    break;
+                    
+                case EventType.CLOCK_OUT:
+
+                    //Late Clock Out
+                    if(originalTime.isAfter(s.getShiftStop())
+                            && !originalTime.isAfter(s.getShiftStop().plusMinutes(s.getRoundInterval()))){
+                        
+                        adjustedTime = s.getShiftStop();
+                        adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                        
+                    }
+                    
+                    //Lunch Clock Out
+                    else if(!originalTime.isBefore(s.getLunchStart()) 
+                            && !originalTime.isAfter(s.getLunchStop())){
+                        
+                        adjustedTime = s.getLunchStart();
+                        adjustmenttype = PunchAdjustmentType.LUNCH_START;
+
+                    }
+                    
+                    //Early Clock Out
+                    else if(originalTime.isBefore(s.getShiftStop())
+                            && !originalTime.isBefore(s.getShiftStop().minusMinutes(s.getGracePeriod()))){
+
+                        adjustedTime = s.getShiftStop();
+                        adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                        
+                    }
+                    
+                    //Early Clock Out Dock Penalty
+                    else if(originalTime.isBefore(s.getShiftStop())
+                            && !originalTime.isBefore(s.getShiftStop().minusMinutes(s.getDockPenalty()))){
+                        
+                        adjustedTime = s.getShiftStop().minusMinutes(s.getDockPenalty());
+                        adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                        
+                    }
+                    
+                    //Even Interval
+                    else if(originalTime.getMinute()%s.getRoundInterval() == 0){
+                        
+                        adjustedTime = originaltimestamp.toLocalTime()
+                                .withSecond(0)
+                                .withNano(0);
+                        adjustmenttype = PunchAdjustmentType.NONE;
+
+                    }
+                    
+                    //Round Interval
+                    else{
+                        
+                        Integer minutesRounded = null;
+                        Integer timeInSeconds = originaltimestamp.getMinute()*60
+                                + originaltimestamp.getSecond();
+                        
+                        
+                        if(timeInSeconds % (s.getRoundInterval()*60) 
+                                <= (s.getRoundInterval()*60)/2){
+                            
+                            minutesRounded = -(originaltimestamp.getMinute() % s.getRoundInterval());
+                        
+                        }
+                        else{
+                            
+                            minutesRounded = s.getRoundInterval() 
+                                    - (originaltimestamp.getMinute() % s.getRoundInterval());
+                            
+                        }
+                        
+                        adjustedTime = originaltimestamp.toLocalTime()
+                                .plusMinutes(minutesRounded)
+                                .withSecond(0)
+                                .withNano(0);
+                        adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+                        
+                    }
+
+            }
+            
+            adjustedtimestamp = LocalDateTime.of(
+                    originaltimestamp.toLocalDate(),
+                    adjustedTime);
+            
+        }
     }
     
     public Integer getId() {
@@ -77,6 +249,24 @@ public class Punch {
                 + originaltimestamp
                     .format(formatter)
                     .toUpperCase(Locale.US);
+    }
+    
+    public String printAdjusted(){
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern(
+                        "EEE MM/dd/yyyy HH:mm:ss",
+                        Locale.US
+                );
+
+        return "#" + badge.getId()
+                + " " + punchtype
+                + ": "
+                + adjustedtimestamp
+                    .format(formatter)
+                    .toUpperCase(Locale.US)
+                + " (" + adjustmenttype + ")";
+
     }
 
     @Override
