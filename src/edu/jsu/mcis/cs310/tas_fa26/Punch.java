@@ -113,22 +113,34 @@ public class Punch {
 
             LocalDateTime start =
                     timestamp.toLocalDate()
-                             .atTime(shift.getShiftStart());
+                            .atTime(shift.getShiftStart());
 
             LocalDateTime stop =
                     timestamp.toLocalDate()
-                             .atTime(shift.getShiftStop());
+                            .atTime(shift.getShiftStop());
 
             LocalDateTime lunchStart =
                     timestamp.toLocalDate()
-                             .atTime(shift.getLunchStart());
+                            .atTime(shift.getLunchStart());
 
             LocalDateTime lunchStop =
                     timestamp.toLocalDate()
-                             .atTime(shift.getLunchStop());
+                            .atTime(shift.getLunchStop());
 
             int grace = shift.getGracePeriod();
             int dock = shift.getDockPenalty();
+
+            // Exactly on-time punches require no adjustment.
+            // Compare the original timestamp to preserve seconds.
+            if ((punchtype == EventType.CLOCK_IN
+                    && originaltimestamp.equals(start))
+                    || (punchtype == EventType.CLOCK_OUT
+                    && originaltimestamp.equals(stop))) {
+
+                adjustedtimestamp = originaltimestamp;
+                adjustmenttype = PunchAdjustmentType.NONE;
+                return;
+            }
 
             if (punchtype == EventType.CLOCK_IN) {
 
@@ -222,7 +234,7 @@ public class Punch {
 
         if (remainder != 0) {
 
-            // Include original seconds when choosing the nearest interval.
+            // Include seconds and nanoseconds when rounding.
             double elapsedMinutes =
                     remainder
                     + originaltimestamp.getSecond() / 60.0
