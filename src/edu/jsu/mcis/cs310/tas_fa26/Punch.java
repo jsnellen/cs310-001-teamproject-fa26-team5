@@ -39,7 +39,7 @@ public class Punch {
     
     public void adjust(Shift s) {
         
-        if(s != null){
+        if(s != null && punchtype != EventType.TIME_OUT){
 
             LocalTime originalTime = originaltimestamp.toLocalTime();
             LocalTime adjustedTime = null;
