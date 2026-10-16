@@ -1,5 +1,6 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -14,6 +15,12 @@ public class Punch {
     private EventType punchtype;
     private PunchAdjustmentType adjustmenttype;
 
+    private static final DateTimeFormatter TIMESTAMP_FORMAT =
+            DateTimeFormatter.ofPattern(
+                    "EEE MM/dd/yyyy HH:mm:ss",
+                    Locale.US
+            );
+
     public Punch(int terminalid, Badge badge, EventType punchtype) {
         this.id = null;
         this.terminalid = terminalid;
@@ -24,8 +31,13 @@ public class Punch {
         this.adjustmenttype = null;
     }
 
-    public Punch(int id, int terminalid, Badge badge,
-                 LocalDateTime originaltimestamp, EventType punchtype) {
+    public Punch(
+            int id,
+            int terminalid,
+            Badge badge,
+            LocalDateTime originaltimestamp,
+            EventType punchtype) {
+
         this.id = id;
         this.terminalid = terminalid;
         this.badge = badge;
@@ -34,7 +46,7 @@ public class Punch {
         this.punchtype = punchtype;
         this.adjustmenttype = null;
     }
-    
+
     public Integer getId() {
         return id;
     }
@@ -63,20 +75,202 @@ public class Punch {
         return adjustmenttype;
     }
 
-    public String printOriginal() {
+    public void adjust(Shift shift) {
 
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern(
-                        "EEE MM/dd/yyyy HH:mm:ss",
-                        Locale.US
-                );
+        if (shift == null) {
+            throw new IllegalArgumentException(
+                    "Shift must not be null"
+            );
+        }
+
+        int interval = shift.getRoundInterval();
+
+        if (interval <= 0) {
+            throw new IllegalArgumentException(
+                    "Round interval must be positive"
+            );
+        }
+
+        adjustmenttype = PunchAdjustmentType.NONE;
+        adjustedtimestamp = originaltimestamp;
+
+        // Time-out punches are not adjusted.
+        if (punchtype == EventType.TIME_OUT) {
+            return;
+        }
+
+        LocalDateTime timestamp =
+                originaltimestamp.withSecond(0).withNano(0);
+
+        adjustedtimestamp = timestamp;
+
+        DayOfWeek day = timestamp.getDayOfWeek();
+
+        boolean weekend = day == DayOfWeek.SATURDAY
+                || day == DayOfWeek.SUNDAY;
+
+        if (!weekend) {
+
+            LocalDateTime start =
+                    timestamp.toLocalDate()
+                             .atTime(shift.getShiftStart());
+
+            LocalDateTime stop =
+                    timestamp.toLocalDate()
+                             .atTime(shift.getShiftStop());
+
+            LocalDateTime lunchStart =
+                    timestamp.toLocalDate()
+                             .atTime(shift.getLunchStart());
+
+            LocalDateTime lunchStop =
+                    timestamp.toLocalDate()
+                             .atTime(shift.getLunchStop());
+
+            int grace = shift.getGracePeriod();
+            int dock = shift.getDockPenalty();
+
+            if (punchtype == EventType.CLOCK_IN) {
+
+                // Early clock-in within the round interval.
+                if (within(
+                        timestamp,
+                        start.minusMinutes(interval),
+                        start)) {
+
+                    adjustedtimestamp = start;
+                    adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                    return;
+                }
+
+                // Late clock-in within the grace period.
+                if (timestamp.isAfter(start)
+                        && !timestamp.isAfter(
+                                start.plusMinutes(grace))) {
+
+                    adjustedtimestamp = start;
+                    adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                    return;
+                }
+
+                // Late clock-in outside grace but within dock.
+                if (timestamp.isAfter(start.plusMinutes(grace))
+                        && !timestamp.isAfter(
+                                start.plusMinutes(dock))) {
+
+                    adjustedtimestamp = start.plusMinutes(dock);
+                    adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                    return;
+                }
+
+                // Clock-in during lunch.
+                if (within(timestamp, lunchStart, lunchStop)) {
+
+                    adjustedtimestamp = lunchStop;
+                    adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+                    return;
+                }
+
+            } else if (punchtype == EventType.CLOCK_OUT) {
+
+                // Late clock-out within the round interval.
+                if (within(
+                        timestamp,
+                        stop,
+                        stop.plusMinutes(interval))) {
+
+                    adjustedtimestamp = stop;
+                    adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                    return;
+                }
+
+                // Early clock-out within the grace period.
+                if (timestamp.isBefore(stop)
+                        && !timestamp.isBefore(
+                                stop.minusMinutes(grace))) {
+
+                    adjustedtimestamp = stop;
+                    adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                    return;
+                }
+
+                // Early clock-out outside grace but within dock.
+                if (timestamp.isBefore(stop.minusMinutes(grace))
+                        && !timestamp.isBefore(
+                                stop.minusMinutes(dock))) {
+
+                    adjustedtimestamp = stop.minusMinutes(dock);
+                    adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                    return;
+                }
+
+                // Clock-out during lunch.
+                if (within(timestamp, lunchStart, lunchStop)) {
+
+                    adjustedtimestamp = lunchStart;
+                    adjustmenttype = PunchAdjustmentType.LUNCH_START;
+                    return;
+                }
+            }
+        }
+
+        // Universal interval rounding, including weekends.
+        int minutes =
+                timestamp.getHour() * 60 + timestamp.getMinute();
+
+        int remainder = minutes % interval;
+
+        if (remainder != 0) {
+
+            // Include original seconds when choosing the nearest interval.
+            double elapsedMinutes =
+                    remainder
+                    + originaltimestamp.getSecond() / 60.0
+                    + originaltimestamp.getNano() / 60_000_000_000.0;
+
+            int adjustment = elapsedMinutes >= interval / 2.0
+                    ? interval - remainder
+                    : -remainder;
+
+            adjustedtimestamp = timestamp.plusMinutes(adjustment);
+            adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+        }
+    }
+
+    private static boolean within(
+            LocalDateTime timestamp,
+            LocalDateTime start,
+            LocalDateTime stop) {
+
+        return !timestamp.isBefore(start)
+                && !timestamp.isAfter(stop);
+    }
+
+    public String printOriginal() {
 
         return "#" + badge.getId()
                 + " " + punchtype
                 + ": "
                 + originaltimestamp
-                    .format(formatter)
-                    .toUpperCase(Locale.US);
+                        .format(TIMESTAMP_FORMAT)
+                        .toUpperCase(Locale.US);
+    }
+
+    public String printAdjusted() {
+
+        if (adjustedtimestamp == null || adjustmenttype == null) {
+            throw new IllegalStateException(
+                    "Punch must be adjusted before printing"
+            );
+        }
+
+        return "#" + badge.getId()
+                + " " + punchtype
+                + ": "
+                + adjustedtimestamp
+                        .format(TIMESTAMP_FORMAT)
+                        .toUpperCase(Locale.US)
+                + " (" + adjustmenttype + ")";
     }
 
     @Override

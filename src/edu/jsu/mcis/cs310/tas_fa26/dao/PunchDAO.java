@@ -241,6 +241,103 @@ public class PunchDAO {
         return punches;
     }
 
+    /**
+     * Retrieves punches from begin through end, including both dates.
+     * Also includes the first punch on the following day if it is
+     * a clock-out or time-out punch.
+     */
+    public ArrayList<Punch> list(
+            Badge badge, LocalDate begin, LocalDate end) {
+
+        if (badge == null || begin == null || end == null) {
+            throw new IllegalArgumentException(
+                    "Badge and dates must not be null"
+            );
+        }
+
+        if (end.isBefore(begin)) {
+            throw new IllegalArgumentException(
+                    "End date must not precede begin date"
+            );
+        }
+
+        ArrayList<Punch> punches = new ArrayList<>();
+
+        Connection conn = daoFactory.getConnection();
+
+        LocalDateTime start = begin.atStartOfDay();
+        LocalDateTime stop = end.plusDays(1).atStartOfDay();
+
+        try {
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_LIST)) {
+
+                ps.setString(1, badge.getId());
+                ps.setTimestamp(2, Timestamp.valueOf(start));
+                ps.setTimestamp(3, Timestamp.valueOf(stop));
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+
+                        punches.add(new Punch(
+                                rs.getInt("id"),
+                                rs.getInt("terminalid"),
+                                badge,
+                                rs.getTimestamp("timestamp")
+                                  .toLocalDateTime(),
+                                EventType.values()[
+                                    rs.getInt("eventtypeid")
+                                ]
+                        ));
+                    }
+                }
+            }
+
+            // Check only the first punch after the final day.
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_LIST)) {
+
+                ps.setString(1, badge.getId());
+                ps.setTimestamp(2, Timestamp.valueOf(stop));
+                ps.setTimestamp(
+                        3,
+                        Timestamp.valueOf(stop.plusDays(1))
+                );
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    if (rs.next()) {
+
+                        EventType punchtype =
+                                EventType.values()[
+                                    rs.getInt("eventtypeid")
+                                ];
+
+                        if (punchtype == EventType.CLOCK_OUT
+                                || punchtype == EventType.TIME_OUT) {
+
+                            punches.add(new Punch(
+                                    rs.getInt("id"),
+                                    rs.getInt("terminalid"),
+                                    badge,
+                                    rs.getTimestamp("timestamp")
+                                      .toLocalDateTime(),
+                                    punchtype
+                            ));
+                        }
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new DAOException(e.getMessage());
+        }
+
+        return punches;
+    }
+
     public int create(Punch punch) {
 
         if (punch == null
