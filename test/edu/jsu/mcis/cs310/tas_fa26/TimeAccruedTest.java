@@ -138,5 +138,45 @@ public class TimeAccruedTest {
         assertEquals(540, m);
 
     }
+    
+    @Test
+    public void testMinutesAccruedEmptyList() {
+
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+
+        Punch p = punchDAO.find(3634);
+        Shift s = shiftDAO.find(p.getBadge());
+
+        ArrayList<Punch> dailypunchlist = new ArrayList<>();
+
+        int m = DAOUtility.calculateTotalMinutes(dailypunchlist, s);
+
+        assertEquals(0, m);
+    }
+
+    @Test
+    public void testMinutesAccruedSingleClockIn() {
+
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+
+        Punch p = punchDAO.find(3634);
+        Shift s = shiftDAO.find(p.getBadge());
+
+        ArrayList<Punch> dailypunchlist = new ArrayList<>();
+
+        if (p.getPunchtype() != EventType.CLOCK_IN) {
+            return;
+        }
+
+        p.adjust(s);
+        dailypunchlist.add(p);
+
+        int m = DAOUtility.calculateTotalMinutes(dailypunchlist, s);
+
+        assertEquals(0, m);
+    }
+
 
 }
