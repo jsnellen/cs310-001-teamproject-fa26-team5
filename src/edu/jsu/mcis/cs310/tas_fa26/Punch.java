@@ -76,8 +76,20 @@ public class Punch {
     }
 
     public void adjust(Shift s) {
+        
+        if (s == null){
+            throw new IllegalArgumentException(
+                "Shift must not be null."
+            );
+        }
+        
+        else if (s.getRoundInterval() < 0){
+            throw new IllegalArgumentException(
+                "Round interval must not be negative."
+            );
+        }
 
-        if (s != null && punchtype != EventType.TIME_OUT) {
+        if (punchtype != EventType.TIME_OUT) {
 
             adjustmenttype = PunchAdjustmentType.NONE;
             
@@ -159,6 +171,7 @@ public class Punch {
                         }
                         
                 }
+                
             }
             
             if(originalTime.getMinute() % s.getRoundInterval() != 0
@@ -192,6 +205,7 @@ public class Punch {
                     adjustedTime);
  
         }
+        
     }
 
     public String printOriginal() {
