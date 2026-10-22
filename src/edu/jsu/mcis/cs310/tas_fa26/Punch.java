@@ -5,14 +5,46 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
+/**
+ * <p>Represents a punch event entered by an employee.</p>
+ *
+ * @author Resh Vallukattil
+ */
 public class Punch {
 
+    /**
+     * The unique database ID of the punch.
+     */
     private Integer id;
+
+    /**
+     * The ID of the terminal where the punch was entered.
+     */
     private Integer terminalid;
+
+    /**
+     * The badge associated with the employee who entered the punch.
+     */
     private Badge badge;
+
+    /**
+     * The original timestamp of the punch.
+     */
     private LocalDateTime originaltimestamp;
+
+    /**
+     * The adjusted timestamp of the punch.
+     */
     private LocalDateTime adjustedtimestamp;
+
+    /**
+     * The type of punch event.
+     */
     private EventType punchtype;
+
+    /**
+     * The type of adjustment applied to the punch.
+     */
     private PunchAdjustmentType adjustmenttype;
 
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
@@ -21,6 +53,13 @@ public class Punch {
                     Locale.US
             );
 
+    /**
+     * <p>Creates a new punch that has not yet been stored in the database.</p>
+     *
+     * @param terminalid the terminal ID where the punch was entered
+     * @param badge the employee badge associated with the punch
+     * @param punchtype the type of punch
+     */
     public Punch(int terminalid, Badge badge, EventType punchtype) {
         this.id = null;
         this.terminalid = terminalid;
@@ -31,6 +70,15 @@ public class Punch {
         this.adjustmenttype = null;
     }
 
+    /**
+     * <p>Creates a punch representing an existing database record.</p>
+     *
+     * @param id the database ID of the punch
+     * @param terminalid the terminal ID where the punch was entered
+     * @param badge the employee badge associated with the punch
+     * @param originaltimestamp the original timestamp of the punch
+     * @param punchtype the type of punch
+     */
     public Punch(
             int id,
             int terminalid,
@@ -47,30 +95,65 @@ public class Punch {
         this.adjustmenttype = null;
     }
 
+    /**
+     * <p>Returns the database ID of this punch.</p>
+     *
+     * @return the punch ID
+     */
     public Integer getId() {
         return id;
     }
 
+    /**
+     * <p>Returns the terminal ID associated with this punch.</p>
+     *
+     * @return the terminal ID
+     */
     public Integer getTerminalid() {
         return terminalid;
     }
 
+    /**
+     * <p>Returns the employee badge associated with this punch.</p>
+     *
+     * @return the employee badge
+     */
     public Badge getBadge() {
         return badge;
     }
 
+    /**
+     * <p>Returns the original timestamp of this punch.</p>
+     *
+     * @return the original timestamp
+     */
     public LocalDateTime getOriginaltimestamp() {
         return originaltimestamp;
     }
 
+    /**
+     * <p>Returns the adjusted timestamp of this punch.</p>
+     *
+     * @return the adjusted timestamp
+     */
     public LocalDateTime getAdjustedtimestamp() {
         return adjustedtimestamp;
     }
 
+    /**
+     * <p>Returns the type of this punch.</p>
+     *
+     * @return the punch event type
+     */
     public EventType getPunchtype() {
         return punchtype;
     }
 
+    /**
+     * <p>Returns the adjustment type applied to this punch.</p>
+     *
+     * @return the punch adjustment type
+     */
     public PunchAdjustmentType getAdjustmenttype() {
         return adjustmenttype;
     }
@@ -262,6 +345,11 @@ public class Punch {
                 && !timestamp.isAfter(stop);
     }
 
+    /**
+     * <p>Returns a formatted representation of the original punch.</p>
+     *
+     * @return the formatted original punch
+     */
     public String printOriginal() {
 
         return "#" + badge.getId()
@@ -293,6 +381,11 @@ public class Punch {
                 + " (" + adjustmenttype + ")";
     }
 
+    /**
+     * <p>Returns the original formatted representation of this punch.</p>
+     *
+     * @return the formatted punch
+     */
     @Override
     public String toString() {
         return printOriginal();

@@ -13,23 +13,50 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 
+/**
+ * <p>Provides database access for employee absenteeism records.</p>
+ *
+ * @author Resh Vallukattil
+ */
 public class AbsenteeismDAO {
 
+    /**
+     * SQL query used to retrieve an absenteeism record.
+     */
     private static final String QUERY_FIND =
             "SELECT * FROM absenteeism "
             + "WHERE employeeid = ? AND payperiod = ?";
 
+    /**
+     * SQL statement used to create or replace an absenteeism record.
+     */
     private static final String QUERY_CREATE =
             "REPLACE INTO absenteeism "
             + "(employeeid, payperiod, percentage) "
             + "VALUES (?, ?, ?)";
 
+    /**
+     * DAO factory used to obtain the database connection.
+     */
     private final DAOFactory daoFactory;
 
+    /**
+     * <p>Creates an AbsenteeismDAO using the specified DAO factory.</p>
+     *
+     * @param daoFactory the DAO factory providing the database connection
+     */
     AbsenteeismDAO(DAOFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 
+    /**
+     * <p>Finds an absenteeism record for the specified employee and
+     * pay period.</p>
+     *
+     * @param employee the employee associated with the record
+     * @param date a date within the desired pay period
+     * @return the absenteeism record, or null if no matching record exists
+     */
     public Absenteeism find(Employee employee, LocalDate date) {
 
         Absenteeism absenteeism = null;
@@ -93,6 +120,13 @@ public class AbsenteeismDAO {
         return absenteeism;
     }
 
+    /**
+     * <p>Creates or replaces an absenteeism record in the database.</p>
+     *
+     * @param absenteeism the absenteeism record to store
+     * @return true if the record was successfully created or replaced;
+     * false otherwise
+     */
     public boolean create(Absenteeism absenteeism) {
 
         PreparedStatement ps = null;
