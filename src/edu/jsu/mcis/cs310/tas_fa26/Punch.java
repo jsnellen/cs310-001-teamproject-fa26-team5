@@ -1,6 +1,6 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -160,189 +160,139 @@ public class Punch {
 
     /**
      * <p>Adjusts the timestamp of the punch according to the rule set of the provided shift.</p>
-     * @param shift the shift whose rule set the punch needs to be adjusted to
+     * @param s the shift whose rule set the punch needs to be adjusted to
      */
-    public void adjust(Shift shift) {
-
-        if (shift == null) {
+    public void adjust(Shift s) {
+        
+        if (s == null){
             throw new IllegalArgumentException(
-                    "Shift must not be null"
+                "Shift must not be null."
+            );
+        }
+        
+        else if (s.getRoundInterval() < 0){
+            throw new IllegalArgumentException(
+                "Round interval must not be negative."
             );
         }
 
-        int interval = shift.getRoundInterval();
+        if (punchtype != EventType.TIME_OUT) {
 
-        if (interval <= 0) {
-            throw new IllegalArgumentException(
-                    "Round interval must be positive"
-            );
-        }
+            adjustmenttype = PunchAdjustmentType.NONE;
+            
+            LocalTime originalTime = originaltimestamp.toLocalTime();
+            LocalTime adjustedTime =
+                    originaltimestamp.toLocalTime().withSecond(0).withNano(0);
 
-        adjustmenttype = PunchAdjustmentType.NONE;
-        adjustedtimestamp = originaltimestamp;
-
-        // Time-out punches are not adjusted.
-        if (punchtype == EventType.TIME_OUT) {
-            return;
-        }
-
-        LocalDateTime timestamp =
-                originaltimestamp.withSecond(0).withNano(0);
-
-        adjustedtimestamp = timestamp;
-
-        DayOfWeek day = timestamp.getDayOfWeek();
-
-        boolean weekend = day == DayOfWeek.SATURDAY
-                || day == DayOfWeek.SUNDAY;
-
-        if (!weekend) {
-
-            LocalDateTime start =
-                    timestamp.toLocalDate()
-                            .atTime(shift.getShiftStart());
-
-            LocalDateTime stop =
-                    timestamp.toLocalDate()
-                            .atTime(shift.getShiftStop());
-
-            LocalDateTime lunchStart =
-                    timestamp.toLocalDate()
-                            .atTime(shift.getLunchStart());
-
-            LocalDateTime lunchStop =
-                    timestamp.toLocalDate()
-                            .atTime(shift.getLunchStop());
-
-            int grace = shift.getGracePeriod();
-            int dock = shift.getDockPenalty();
-
-            // Exactly on-time punches require no adjustment.
-            // Compare the original timestamp to preserve seconds.
-            if ((punchtype == EventType.CLOCK_IN
-                    && originaltimestamp.equals(start))
-                    || (punchtype == EventType.CLOCK_OUT
-                    && originaltimestamp.equals(stop))) {
-
-                adjustedtimestamp = originaltimestamp;
-                adjustmenttype = PunchAdjustmentType.NONE;
-                return;
+            if (originaltimestamp.getDayOfWeek().getValue() < 6) {
+                
+                switch(punchtype){
+                    case EventType.CLOCK_IN:
+                        
+                        if((originalTime.isBefore(s.getShiftStart())
+                                && !originalTime
+                                        .isBefore(s.getShiftStart()
+                                                .minusMinutes(s.getRoundInterval())))
+                            || (originalTime.isAfter(s.getShiftStart())
+                                && !originalTime
+                                        .isAfter(s.getShiftStart()
+                                                .plusMinutes(s.getGracePeriod())))){
+                            
+                            adjustedTime = s.getShiftStart();
+                            adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                            
+                        }
+                        
+                        else if(!originalTime.isBefore(s.getLunchStart())
+                                && !originalTime.isAfter(s.getLunchStop())){
+                            
+                            adjustedTime = s.getLunchStop();
+                            adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+                            
+                        }
+                        
+                        else if(originalTime.isAfter(s.getShiftStart())
+                                && !originalTime
+                                        .isAfter(s.getShiftStart()
+                                                .plusMinutes(s.getDockPenalty()))){
+                            
+                            adjustedTime = s.getShiftStart()
+                                    .plusMinutes(s.getDockPenalty());
+                            adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                            
+                        }
+                        
+                        break;
+                        
+                    case EventType.CLOCK_OUT:
+                        
+                        if((originalTime.isAfter(s.getShiftStop())
+                                && !originalTime
+                                        .isAfter(s.getShiftStop()
+                                                .plusMinutes(s.getRoundInterval())))
+                            || (originalTime.isBefore(s.getShiftStop())
+                                && !originalTime.isBefore(s.getShiftStop()
+                                        .minusMinutes(s.getGracePeriod())))){
+                            
+                            adjustedTime = s.getShiftStop();
+                            adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                            
+                        }
+                        
+                        else if(!originalTime.isBefore(s.getLunchStart())
+                                && !originalTime.isAfter(s.getLunchStop())){
+                            
+                            adjustedTime = s.getLunchStart();
+                            adjustmenttype = PunchAdjustmentType.LUNCH_START;
+                            
+                        }
+                        
+                        else if(originalTime.isBefore(s.getShiftStop())
+                                && !originalTime
+                                        .isBefore(s.getShiftStop()
+                                                .minusMinutes(s.getDockPenalty()))){
+                            
+                            adjustedTime = s.getShiftStop().minusMinutes(s.getDockPenalty());
+                            adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                            
+                        }
+                        
+                }
+                
             }
-
-            if (punchtype == EventType.CLOCK_IN) {
-
-                // Early clock-in within the round interval.
-                if (within(
-                        timestamp,
-                        start.minusMinutes(interval),
-                        start)) {
-
-                    adjustedtimestamp = start;
-                    adjustmenttype = PunchAdjustmentType.SHIFT_START;
-                    return;
+            
+            if(originalTime.getMinute() % s.getRoundInterval() != 0
+                    && adjustmenttype == PunchAdjustmentType.NONE){
+                 
+                Integer minutesRounded = null;
+                Integer timeInSeconds = originaltimestamp.getMinute()*60
+                        + originaltimestamp.getSecond();
+                
+                if(timeInSeconds % (s.getRoundInterval()*60)
+                        <= (s.getRoundInterval()*60)/2){
+                    
+                    minutesRounded = - (originaltimestamp.getMinute() % s.getRoundInterval());
+                    
                 }
-
-                // Late clock-in within the grace period.
-                if (timestamp.isAfter(start)
-                        && !timestamp.isAfter(
-                                start.plusMinutes(grace))) {
-
-                    adjustedtimestamp = start;
-                    adjustmenttype = PunchAdjustmentType.SHIFT_START;
-                    return;
+                
+                else{
+                    
+                    minutesRounded = s.getRoundInterval() 
+                            - (originaltimestamp.getMinute() % s.getRoundInterval());
+                    
                 }
-
-                // Late clock-in outside grace but within dock.
-                if (timestamp.isAfter(start.plusMinutes(grace))
-                        && !timestamp.isAfter(
-                                start.plusMinutes(dock))) {
-
-                    adjustedtimestamp = start.plusMinutes(dock);
-                    adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
-                    return;
-                }
-
-                // Clock-in during lunch.
-                if (within(timestamp, lunchStart, lunchStop)) {
-
-                    adjustedtimestamp = lunchStop;
-                    adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
-                    return;
-                }
-
-            } else if (punchtype == EventType.CLOCK_OUT) {
-
-                // Late clock-out within the round interval.
-                if (within(
-                        timestamp,
-                        stop,
-                        stop.plusMinutes(interval))) {
-
-                    adjustedtimestamp = stop;
-                    adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
-                    return;
-                }
-
-                // Early clock-out within the grace period.
-                if (timestamp.isBefore(stop)
-                        && !timestamp.isBefore(
-                                stop.minusMinutes(grace))) {
-
-                    adjustedtimestamp = stop;
-                    adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
-                    return;
-                }
-
-                // Early clock-out outside grace but within dock.
-                if (timestamp.isBefore(stop.minusMinutes(grace))
-                        && !timestamp.isBefore(
-                                stop.minusMinutes(dock))) {
-
-                    adjustedtimestamp = stop.minusMinutes(dock);
-                    adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
-                    return;
-                }
-
-                // Clock-out during lunch.
-                if (within(timestamp, lunchStart, lunchStop)) {
-
-                    adjustedtimestamp = lunchStart;
-                    adjustmenttype = PunchAdjustmentType.LUNCH_START;
-                    return;
-                }
+                
+                adjustedTime = adjustedTime.plusMinutes(minutesRounded);
+                adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+                
             }
+            
+            adjustedtimestamp = LocalDateTime.of(
+                    originaltimestamp.toLocalDate(),
+                    adjustedTime);
+ 
         }
-
-        // Universal interval rounding, including weekends.
-        int minutes =
-                timestamp.getHour() * 60 + timestamp.getMinute();
-
-        int remainder = minutes % interval;
-
-        if (remainder != 0) {
-
-            // Include seconds and nanoseconds when rounding.
-            double elapsedMinutes =
-                    remainder
-                    + originaltimestamp.getSecond() / 60.0
-                    + originaltimestamp.getNano() / 60_000_000_000.0;
-
-            int adjustment = elapsedMinutes >= interval / 2.0
-                    ? interval - remainder
-                    : -remainder;
-
-            adjustedtimestamp = timestamp.plusMinutes(adjustment);
-            adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
-        }
-    }
-
-    private static boolean within(
-            LocalDateTime timestamp,
-            LocalDateTime start,
-            LocalDateTime stop) {
-
-        return !timestamp.isBefore(start)
-                && !timestamp.isAfter(stop);
+        
     }
 
     /**
