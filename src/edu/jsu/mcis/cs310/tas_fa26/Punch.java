@@ -160,7 +160,7 @@ public class Punch {
 
     /**
      * <p>Adjusts the timestamp of the punch according to the rule set of the provided shift.</p>
-     * @param shift The shift whose rule set the punch needs to be adjusted to
+     * @param shift the shift whose rule set the punch needs to be adjusted to
      */
     public void adjust(Shift shift) {
 
@@ -361,8 +361,8 @@ public class Punch {
     }
 
     /**
-     * <p>Returns the information of the adjusted punch.</p>
-     * @return A message containing the information of the punch adjusted by the {@link #adjust(Shift) adjust()} method
+     * <p>Returns a formatted representation of the adjusted punch.</p>
+     * @return a message containing the information of the punch adjusted by the {@link #adjust(Shift) adjust()} method
      */
     public String printAdjusted() {
 

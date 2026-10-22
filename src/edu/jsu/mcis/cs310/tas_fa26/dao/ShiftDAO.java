@@ -38,8 +38,8 @@ public class ShiftDAO {
 
     /**
      * <p>Returns an instance of {@code Shift} from a supplied shift ID</p>
-     * @param id The shift ID belonging to the desired shift
-     * @return The shift that matches the supplied shift ID
+     * @param id the shift ID belonging to the desired shift
+     * @return the shift that matches the supplied shift ID
      */
     public Shift find(int id) {
 
@@ -109,7 +109,7 @@ public class ShiftDAO {
 
     /**
      * <p>Returns an instance of {@code Shift} from a supplied {@code Badge} object.</p>
-     * @param badge The badge from an employee who's shift ID matches with the desired shift
+     * @param badge the badge from an employee who's shift ID matches with the desired shift
      * @return the shift that matches the shift ID of an employee with the supplied badge
      */
     public Shift find(Badge badge) {

@@ -189,8 +189,8 @@ public final class DAOUtility {
 
     /**
      * <p>Returns a serialized JSON String containing the information of a list of punches.</p>
-     * @param punchlist The list of punches to be serialized
-     * @return The serialized JSON String
+     * @param punchlist the list of punches to be serialized
+     * @return the serialized JSON String
      */
     public static String getPunchListAsJSON(
             ArrayList<Punch> punchlist) {
