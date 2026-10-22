@@ -23,6 +23,10 @@ import java.util.Map;
  */
 public final class DAOUtility {
 
+    /**
+     * 
+     * <p>A formatter to format {@code LocalDateTime} instances to be more readable.</p>
+     */
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
             DateTimeFormatter.ofPattern(
                     "EEE MM/dd/yyyy HH:mm:ss",
@@ -183,6 +187,11 @@ public final class DAOUtility {
                 .divide(scheduled, 2, RoundingMode.HALF_UP);
     }
 
+    /**
+     * <p>Returns a serialized JSON String containing the information of a list of punches.</p>
+     * @param punchlist The list of punches to be serialized
+     * @return The serialized JSON String
+     */
     public static String getPunchListAsJSON(
             ArrayList<Punch> punchlist) {
 

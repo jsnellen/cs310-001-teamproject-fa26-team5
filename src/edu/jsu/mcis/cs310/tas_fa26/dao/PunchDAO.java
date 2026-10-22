@@ -14,23 +14,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
-/**
- * <p>A data access object class for accessing and interacting with the punch database.</p>
- * @author Jay Snellen
- */
 public class PunchDAO {
 
-    /**
-     * 
-     * A query that retrieves a set of rows from the event database table from a supplied event ID.
-     */
     private static final String QUERY_FIND =
             "SELECT * FROM event WHERE id = ?";
 
-    /**
-     * 
-     * A query that retrieves an ordered set of rows from the event database table from a supplied badge ID and date.
-     */
     private static final String QUERY_LIST =
             "SELECT * FROM event "
             + "WHERE badgeid = ? "
@@ -38,40 +26,23 @@ public class PunchDAO {
             + "AND timestamp < ? "
             + "ORDER BY timestamp";
 
-    /**
-     * 
-     * A query that retrieves a terminal ID from a supplied badge ID.
-     */
     private static final String QUERY_AUTHORIZE =
             "SELECT d.terminalid "
             + "FROM employee e "
             + "JOIN department d ON e.departmentid = d.id "
             + "WHERE e.badgeid = ?";
 
-    /**
-     * 
-     * A query that adds a new punch into the event database table using the supplied parameters for each field value.
-     */
     private static final String QUERY_CREATE =
             "INSERT INTO event "
             + "(terminalid, badgeid, timestamp, eventtypeid) "
             + "VALUES (?, ?, ?, ?)";
 
-    /**
-     * 
-     * A DAOFactory object, used for connecting to the database.
-     */
     private final DAOFactory daoFactory;
 
     PunchDAO(DAOFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 
-    /**
-     * <p>Obtains an instance of {@code Punch} from a supplied event ID.</p>
-     * @param id The event ID belonging to the desired Punch event
-     * @return The {@code Punch} that matches the supplied event ID
-     */
     public Punch find(int id) {
 
         Punch punch = null;
@@ -147,12 +118,6 @@ public class PunchDAO {
         return punch;
     }
 
-    /**
-     * <p>Returns a list of {@code Punch} objects from a given {@code Badge} object that takes place on a given date.</p>
-     * @param badge 
-     * @param date
-     * @return 
-     */
     public ArrayList<Punch> list(Badge badge, LocalDate date) {
 
         ArrayList<Punch> punches = new ArrayList<>();

@@ -75,6 +75,10 @@ public class Punch {
         return adjustmenttype;
     }
 
+    /**
+     * <p>Adjusts the timestamp of the punch according to the rule set of the provided shift.</p>
+     * @param shift The shift whose rule set the punch needs to be adjusted to
+     */
     public void adjust(Shift shift) {
 
         if (shift == null) {
@@ -268,6 +272,10 @@ public class Punch {
                         .toUpperCase(Locale.US);
     }
 
+    /**
+     * <p>Returns the information of the adjusted punch.</p>
+     * @return A message containing the information of the punch adjusted by the {@link #adjust(Shift) adjust()} method
+     */
     public String printAdjusted() {
 
         if (adjustedtimestamp == null || adjustmenttype == null) {
