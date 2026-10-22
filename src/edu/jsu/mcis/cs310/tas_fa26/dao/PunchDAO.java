@@ -14,11 +14,23 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
+/**
+ * <p>Provides database access for employee punch records.</p>
+ *
+ * @author Resh Vallukattil
+ */
 public class PunchDAO {
 
+    /**
+     * SQL query used to retrieve a punch by its database ID.
+     */
     private static final String QUERY_FIND =
             "SELECT * FROM event WHERE id = ?";
 
+    /**
+     * SQL query used to retrieve punches for an employee within a
+     * specified timestamp range.
+     */
     private static final String QUERY_LIST =
             "SELECT * FROM event "
             + "WHERE badgeid = ? "
@@ -37,12 +49,26 @@ public class PunchDAO {
             + "(terminalid, badgeid, timestamp, eventtypeid) "
             + "VALUES (?, ?, ?, ?)";
 
+    /**
+     * DAO factory used to obtain the database connection and other DAOs.
+     */
     private final DAOFactory daoFactory;
 
+    /**
+     * <p>Creates a PunchDAO using the specified DAO factory.</p>
+     *
+     * @param daoFactory the DAO factory used for database access
+     */
     PunchDAO(DAOFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 
+    /**
+     * <p>Finds a punch with the specified database ID.</p>
+     *
+     * @param id the database ID of the punch
+     * @return the matching punch, or null if no matching punch exists
+     */
     public Punch find(int id) {
 
         Punch punch = null;
@@ -118,6 +144,15 @@ public class PunchDAO {
         return punch;
     }
 
+    /**
+     * <p>Returns the punches entered by an employee on the specified
+     * date. If appropriate, the first clock-out or time-out punch from
+     * the following day is also included.</p>
+     *
+     * @param badge the employee badge
+     * @param date the date for which punches are retrieved
+     * @return a list of punches in chronological order
+     */
     public ArrayList<Punch> list(Badge badge, LocalDate date) {
 
         ArrayList<Punch> punches = new ArrayList<>();
