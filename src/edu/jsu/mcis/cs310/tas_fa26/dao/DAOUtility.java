@@ -36,6 +36,19 @@ public final class DAOUtility {
     private DAOUtility() {
     }
 
+    /**
+     * Calculates the total minutes worked from a list of punches.
+     * Matches clock-in and clock-out punches, applies lunch deductions
+     * when needed, and calculates the total worked time.
+     *
+     * @param punchlist the list of employee punches
+     * @param shift the employee's assigned shift
+     * @return the total number of minutes worked
+     * @throws IllegalArgumentException if a punch is not adjusted
+     *         or a clock-out occurs before a clock-in
+     * @throws ArithmeticException if the total exceeds the int range
+     */
+
     public static int calculateTotalMinutes(
             ArrayList<Punch> punchlist, Shift shift) {
 
