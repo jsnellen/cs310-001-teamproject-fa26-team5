@@ -36,10 +36,21 @@ public final class DAOFactory {
         return new BadgeDAO(this);
     }
 
+    /**
+     * Returns a DepartmentDAO for accessing department records.
+     *
+     * @return a DepartmentDAO instance
+     * @author Vehbi Bera Papuccu
+     */
     public DepartmentDAO getDepartmentDAO() {
     return new DepartmentDAO(this);
     }
     
+    /**
+     * Returns an EmployeeDAO for accessing employee records.
+     *
+     * @return an EmployeeDAO instance
+     */
     public EmployeeDAO getEmployeeDAO() {
         return new EmployeeDAO(this);
     }

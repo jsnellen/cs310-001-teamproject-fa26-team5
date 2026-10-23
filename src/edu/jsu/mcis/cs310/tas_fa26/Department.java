@@ -1,27 +1,70 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+/**
+ * Represents a department in the system.
+ * Stores department information, including its ID, description, and terminal ID.
+ *
+ * @author Vehbi Bera Papuccu
+ */
 public class Department {
 
+    /**
+     * Description and terminal ID of the department.
+     */
     private final String description, terminalid;
+    
+    /**
+     * ID of the department.
+     */
     private final int id;
     
+    
+    /**
+     * Creates a Department with the given information.
+     *
+     * @param id the ID of the department
+     * @param description the description of the department
+     * @param terminalid the terminal ID associated with the department
+     */
     public Department(int id, String description, String terminalid) {
         this.id = id;
         this.description = description;
         this.terminalid = terminalid;
     }
 
+    /**
+     * Returns the ID of the department.
+     *
+     * @return the department ID
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * Returns the description of the department.
+     *
+     * @return the department description
+     */
     public String getDescription() {
         return description;
     }
-
+    
+    /**
+     * Returns the terminal ID associated with the department.
+     *
+     * @return the department's terminal ID
+     */
     public String getTerminalid() {
         return terminalid;
     }
+    
+    /**
+     * Returns a string representation of the department.
+     * The string includes the department ID, description, and terminal ID.
+     *
+     * @return a formatted string containing the department information
+     */
     
     @Override
     public String toString() {
