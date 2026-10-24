@@ -7,12 +7,28 @@ import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
+/**
+ * Tests punch creation and department terminal authorization.
+ * Covers authorized punches, unauthorized punches, administrative
+ * entries from terminal zero, and null input.
+ *
+ * @author Arun Kamar Yadav
+ */
 public class PunchCreateTest {
 
+    /** Provides access to the database and DAOs used by the tests. */
     private DAOFactory daoFactory;
+
+    /** Creates and retrieves punch records for verification. */
     private PunchDAO punchDAO;
+
+    /** Retrieves the employee badges used in the tests. */
     private BadgeDAO badgeDAO;
 
+    /**
+     * Initializes the DAO factory, punch DAO, and badge DAO
+     * before each test.
+     */
     @Before
     public void setup() {
         daoFactory = new DAOFactory("tas.jdbc");
@@ -20,9 +36,13 @@ public class PunchCreateTest {
         badgeDAO = daoFactory.getBadgeDAO();
     }
 
-    /*
-     * Insert an authorized punch, retrieve it, and check
-     * that all stored properties match.
+    /**
+     * Inserts an authorized punch, retrieves the inserted record,
+     * and verifies its generated ID and stored properties.
+     *
+     * @param terminalid the terminal from which the punch originated
+     * @param badgeid the ID of an existing employee badge
+     * @param punchtype the event type of the new punch
      */
     private void assertSuccessfulCreate(
             int terminalid, String badgeid, EventType punchtype) {
@@ -60,6 +80,14 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Attempts to create a punch from an unauthorized terminal
+     * and verifies that the method returns zero.
+     *
+     * @param terminalid a terminal not authorized for the employee
+     * @param badgeid the ID of an existing employee badge
+     * @param punchtype the event type of the attempted punch
+     */
     private void assertRejectedCreate(
             int terminalid, String badgeid, EventType punchtype) {
 
@@ -75,6 +103,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that an Assembly employee can clock in
+     * using the department's authorized terminal.
+     */
     @Test
     public void testCreatePunch1() {
         // Assembly employees use terminal 103.
@@ -83,6 +115,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that a Cleaning employee can clock out
+     * using the department's authorized terminal.
+     */
     @Test
     public void testAuthorizedCleaningPunch() {
         // Cleaning employees use terminal 107.
@@ -91,6 +127,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that a Warehouse employee can clock in
+     * using the department's authorized terminal.
+     */
     @Test
     public void testAuthorizedWarehousePunch() {
         // Warehouse employees use terminal 106.
@@ -99,6 +139,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that an Assembly employee's clock-in punch
+     * is rejected when entered at the Cleaning terminal.
+     */
     @Test
     public void testUnauthorizedAssemblyPunch() {
         // Cleaning's terminal is not authorized for Assembly.
@@ -107,6 +151,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that a Cleaning employee's clock-out punch
+     * is rejected when entered at the Assembly terminal.
+     */
     @Test
     public void testUnauthorizedCleaningPunch() {
         // Assembly's terminal is not authorized for Cleaning.
@@ -115,6 +163,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that a Warehouse employee's clock-in punch
+     * is rejected when entered at the Cleaning terminal.
+     */
     @Test
     public void testUnauthorizedWarehousePunch() {
         // Cleaning's terminal is not authorized for Warehouse.
@@ -123,6 +175,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that an administrative clock-out punch for
+     * an Assembly employee is accepted from terminal zero.
+     */
     @Test
     public void testAdministrativeAssemblyPunch() {
         // Terminal zero bypasses department authorization.
@@ -131,6 +187,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that an administrative clock-in punch for
+     * a Cleaning employee is accepted from terminal zero.
+     */
     @Test
     public void testAdministrativeCleaningPunch() {
         assertSuccessfulCreate(
@@ -138,6 +198,10 @@ public class PunchCreateTest {
         );
     }
 
+    /**
+     * Verifies that passing a null punch to create()
+     * returns zero.
+     */
     @Test
     public void testNullPunchRejected() {
         assertEquals(0, punchDAO.create(null));
