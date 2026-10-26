@@ -3,7 +3,6 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 /**
  * Represents a shift's scheduled work hours, lunch break,
@@ -19,29 +18,8 @@ public class Shift {
     /** The descriptive name of the shift. */
     private final String description;
 
-    /** The scheduled starting time of the shift. */
-    private final LocalTime shiftstart;
-
-    /** The scheduled ending time of the shift. */
-    private final LocalTime shiftstop;
-
-    /** The scheduled starting time of the lunch break. */
-    private final LocalTime lunchstart;
-
-    /** The scheduled ending time of the lunch break. */
-    private final LocalTime lunchstop;
-
-    /** The interval, in minutes, used for punch rounding. */
-    private final Integer roundinterval;
-
-    /** The allowed grace period, in minutes, at shift boundaries. */
-    private final Integer graceperiod;
-
-    /** The dock penalty, in minutes, applied outside the grace period. */
-    private final Integer dockpenalty;
-
-    /** The daily work threshold, in minutes, above which lunch may be deducted. */
-    private final Integer lunchthreshold;
+    /** The default schedule ruleset. */
+    private final DailySchedule defaultschedule;
 
     /** The total shift duration in minutes, including the lunch break. */
     private final Integer shiftduration;
@@ -58,27 +36,20 @@ public class Shift {
      * Parses the scheduled times and adjustment rules, then calculates
      * the shift and lunch durations.
      *
-     * @param values the shift data, keyed by id, description, shiftstart,
-     *               shiftstop, lunchstart, lunchstop, roundinterval,
-     *               graceperiod, dockpenalty, and lunchthreshold
+     * @param id The primary key field
+     * @param description A description of the shift
+     * @param defaultschedule The default schedule of the shift
      */
-    public Shift(Map<String, String> values) {
+    public Shift(Integer id, String description, DailySchedule defaultschedule) {
 
-        id = Integer.valueOf(values.get("id"));
-        description = values.get("description");
+        this.id = id;
+        this.description = description;
+        this.defaultschedule = defaultschedule;
 
-        shiftstart = LocalTime.parse(values.get("shiftstart"));
-        shiftstop = LocalTime.parse(values.get("shiftstop"));
-        lunchstart = LocalTime.parse(values.get("lunchstart"));
-        lunchstop = LocalTime.parse(values.get("lunchstop"));
-
-        roundinterval = Integer.valueOf(values.get("roundinterval"));
-        graceperiod = Integer.valueOf(values.get("graceperiod"));
-        dockpenalty = Integer.valueOf(values.get("dockpenalty"));
-        lunchthreshold = Integer.valueOf(values.get("lunchthreshold"));
-
-        shiftduration = calculateDuration(shiftstart, shiftstop);
-        lunchduration = calculateDuration(lunchstart, lunchstop);
+        shiftduration = calculateDuration(defaultschedule.getShiftStart()
+                , defaultschedule.getShiftStop());
+        lunchduration = calculateDuration(defaultschedule.getLunchStart()
+                , defaultschedule.getLunchStop());
     }
 
     /**
@@ -125,7 +96,7 @@ public class Shift {
      * @return the shift start time
      */
     public LocalTime getShiftStart() {
-        return shiftstart;
+        return defaultschedule.getShiftStart();
     }
 
     /**
@@ -134,7 +105,7 @@ public class Shift {
      * @return the shift stop time
      */
     public LocalTime getShiftStop() {
-        return shiftstop;
+        return defaultschedule.getShiftStop();
     }
 
     /**
@@ -143,7 +114,7 @@ public class Shift {
      * @return the lunch start time
      */
     public LocalTime getLunchStart() {
-        return lunchstart;
+        return defaultschedule.getLunchStart();
     }
 
     /**
@@ -152,7 +123,7 @@ public class Shift {
      * @return the lunch stop time
      */
     public LocalTime getLunchStop() {
-        return lunchstop;
+        return defaultschedule.getLunchStop();
     }
 
     /**
@@ -161,7 +132,7 @@ public class Shift {
      * @return the rounding interval in minutes
      */
     public Integer getRoundInterval() {
-        return roundinterval;
+        return defaultschedule.getRoundInterval();
     }
 
     /**
@@ -170,7 +141,7 @@ public class Shift {
      * @return the grace period in minutes
      */
     public Integer getGracePeriod() {
-        return graceperiod;
+        return defaultschedule.getGracePeriod();
     }
 
     /**
@@ -180,7 +151,7 @@ public class Shift {
      * @return the dock penalty in minutes
      */
     public Integer getDockPenalty() {
-        return dockpenalty;
+        return defaultschedule.getDockPenalty();
     }
 
     /**
@@ -190,7 +161,7 @@ public class Shift {
      * @return the lunch threshold in minutes
      */
     public Integer getLunchThreshold() {
-        return lunchthreshold;
+        return defaultschedule.getLunchThreshold();
     }
 
     /**
@@ -222,11 +193,11 @@ public class Shift {
     public String toString() {
 
         return description + ": "
-                + shiftstart.format(TIME_FORMAT) + " - "
-                + shiftstop.format(TIME_FORMAT)
+                + defaultschedule.getShiftStart().format(TIME_FORMAT) + " - "
+                + defaultschedule.getShiftStop().format(TIME_FORMAT)
                 + " (" + shiftduration + " minutes); Lunch: "
-                + lunchstart.format(TIME_FORMAT) + " - "
-                + lunchstop.format(TIME_FORMAT)
+                + defaultschedule.getLunchStart().format(TIME_FORMAT) + " - "
+                + defaultschedule.getLunchStop().format(TIME_FORMAT)
                 + " (" + lunchduration + " minutes)";
     }
 }

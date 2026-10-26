@@ -2,6 +2,7 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
+import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
 import java.sql.*;
 import java.util.HashMap;
 
@@ -79,13 +80,17 @@ public class ShiftDAO {
 
                         HashMap<String, String> ruleSet = new HashMap<>();
 
-                        for(int i=1; i<columnCount+1; i++){
+                        for(int i=3; i<columnCount+1; i++){
 
                             ruleSet.put(rsmd.getColumnName(i), rs.getString(i));
 
                         }
 
-                        shift = new Shift(ruleSet);
+                        shift = new Shift(
+                                Integer.valueOf(rs.getString("id")), 
+                                rs.getString("description"), 
+                                new DailySchedule(ruleSet)
+                        );
 
                     }
 
