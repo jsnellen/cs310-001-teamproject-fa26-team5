@@ -9,6 +9,7 @@ import java.util.Locale;
  * <p>Represents a punch event entered by an employee.</p>
  *
  * @author Resh Vallukattil
+ * @author Ahmad Ogletree
  */
 public class Punch {
 

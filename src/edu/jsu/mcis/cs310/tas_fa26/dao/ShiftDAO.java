@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.HashMap;
 
 /**
- * <p>A data access object class for retrieving shifts from the database.</p>
+ * <p>Provides database access for shift information.</p>
  * @author Ahmad Ogletree
  * @author Arum Kumar Yadav
  */
