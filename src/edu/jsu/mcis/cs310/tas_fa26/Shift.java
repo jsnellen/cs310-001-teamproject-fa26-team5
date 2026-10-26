@@ -3,6 +3,8 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.DayOfWeek;
+import java.util.HashMap;
 
 /**
  * Represents a shift's scheduled work hours, lunch break,
@@ -30,6 +32,9 @@ public class Shift {
     /** Formats scheduled times using the 24-hour HH:mm format. */
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
+    
+    /** A list of shift schedules corresponding to each business day of the week. */
+    private HashMap<String, DailySchedule> dailyschedules;
 
     /**
      * Creates a shift from a map of database column names and values.
@@ -50,6 +55,15 @@ public class Shift {
                 , defaultschedule.getShiftStop());
         lunchduration = calculateDuration(defaultschedule.getLunchStart()
                 , defaultschedule.getLunchStop());
+        
+        this.dailyschedules = new HashMap();
+        
+        for(int i=DayOfWeek.MONDAY.getValue(); i<=DayOfWeek.FRIDAY.getValue(); i++){
+            
+            dailyschedules.put(String.valueOf(i), defaultschedule);
+            
+        }
+
     }
 
     /**
@@ -181,6 +195,24 @@ public class Shift {
      */
     public Integer getLunchDuration() {
         return lunchduration;
+    }
+    
+    /**
+     * Gets the default schedule containing the default ruleset of the shift.
+     * 
+     * @return the default schedule
+     */
+    public DailySchedule getDefaultSchedule(){
+        return defaultschedule;
+    }
+    
+    /**
+     * Get the daily schedule of the corresponding day of the week.
+     * @param day the business day of the schedule
+     * @return the schedule corresponding to the given day
+     */
+    public DailySchedule getDailySchedule(DayOfWeek day){
+        return dailyschedules.get(String.valueOf(day.getValue()));
     }
 
     /**
