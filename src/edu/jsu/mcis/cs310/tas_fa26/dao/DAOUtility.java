@@ -20,11 +20,16 @@ import java.util.Map;
 
 /**
  * Common DAO utility methods.
+ *
+ * Provides methods for calculating worked minutes and absenteeism,
+ * and encoding punch records and pay-period totals as JSON.
+ *
+ * @author Arun Kamar Yadav (pay-period JSON encoding contribution)
  */
 public final class DAOUtility {
 
     /**
-     * 
+     *
      * <p>A formatter to format {@code LocalDateTime} instances to be more readable.</p>
      */
     private static final DateTimeFormatter TIMESTAMP_FORMAT =
@@ -33,6 +38,9 @@ public final class DAOUtility {
                     Locale.US
             );
 
+    /**
+     * Prevents instantiation because utility methods are accessed statically.
+     */
     private DAOUtility() {
     }
 
@@ -172,6 +180,24 @@ public final class DAOUtility {
         return Math.toIntExact(total);
     }
 
+    /**
+     * Calculates the employee's absenteeism percentage for a pay period
+     * containing five scheduled workdays.
+     *
+     * Scheduled minutes exclude each day's lunch duration. Absenteeism
+     * is calculated as scheduled minutes minus worked minutes, divided
+     * by scheduled minutes and multiplied by 100. Negative values
+     * indicate that the employee worked more than the scheduled time.
+     *
+     * @param punchlist the employee's adjusted punches for the pay period
+     * @param shift the employee's assigned shift
+     * @return the absenteeism percentage rounded to two decimal places
+     *         using HALF_UP rounding
+     * @throws IllegalArgumentException if scheduled minutes are not positive,
+     *         a required adjusted timestamp is missing, or a paired
+     *         clock-out precedes its clock-in
+     * @throws ArithmeticException if total worked minutes exceed the int range
+     */
     public static BigDecimal calculateAbsenteeism(
             ArrayList<Punch> punchlist, Shift shift) {
 
@@ -211,17 +237,38 @@ public final class DAOUtility {
         return Jsoner.serialize(buildPunchData(punchlist));
     }
 
+    /**
+     * Encodes an employee's pay-period punches, total worked minutes,
+     * and absenteeism percentage as a JSON object.
+     *
+     * The "punchlist" property contains punch records in their supplied
+     * order. The "totalminutes" property is a JSON number, and
+     * "absenteeism" is a string with two decimal places followed by "%".
+     * Individual punch properties are represented as strings.
+     *
+     * @param punchlist the employee's punches for the entire pay period,
+     *                  already adjusted and containing database IDs
+     * @param shift the employee's assigned shift
+     * @return the JSON string containing punches, total minutes,
+     *         and absenteeism
+     * @throws IllegalArgumentException if time calculation encounters
+     *         invalid punch data or nonpositive scheduled minutes
+     * @throws ArithmeticException if total worked minutes exceed the int range
+     */
     public static String getPunchListPlusTotalsAsJSON(
             ArrayList<Punch> punchlist, Shift shift) {
 
+        // Calculate worked minutes using the shared totaling method.
         int totalMinutes =
                 calculateTotalMinutes(punchlist, shift);
 
+        // Format absenteeism with two decimal places and a percent sign.
         String absenteeism =
                 calculateAbsenteeism(punchlist, shift)
                         .setScale(2, RoundingMode.HALF_UP)
                         .toPlainString() + "%";
 
+        // Combine punch records and totals into one JSON object.
         HashMap<String, Object> json = new HashMap<>();
 
         json.put("punchlist", buildPunchData(punchlist));
@@ -234,6 +281,15 @@ public final class DAOUtility {
     /**
      * Builds punch data in the same order as the supplied list.
      * Shared by the daily and pay-period JSON methods.
+     *
+     * Each map contains the punch ID, terminal ID, badge ID, punch type,
+     * original timestamp, adjusted timestamp, and adjustment type.
+     * All values are stored as strings, with timestamps formatted
+     * using uppercase US day abbreviations.
+     *
+     * @param punchlist the punches to encode, each containing an ID,
+     *                  badge, timestamps, punch type, and adjustment type
+     * @return a list of maps containing the punch properties as strings
      */
     private static ArrayList<HashMap<String, String>> buildPunchData(
             ArrayList<Punch> punchlist) {

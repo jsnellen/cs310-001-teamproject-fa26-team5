@@ -18,20 +18,47 @@ import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
+/**
+ * Tests JSON encoding of employee punch lists and totals
+ * for Sunday-through-Saturday pay periods.
+ *
+ * Verifies punch properties, adjusted timestamps, total worked
+ * minutes, and formatted absenteeism percentages.
+ *
+ * @author Arun Kamar Yadav (test updates and shared helper methods)
+ */
 public class JSONTest2 {
 
+    /** Provides access to the DAOs used to retrieve test data. */
     private DAOFactory daoFactory;
 
+    /**
+     * Initializes the DAO factory before each test using
+     * the project's database configuration.
+     */
     @Before
     public void setup() {
         daoFactory = new DAOFactory("tas.jdbc");
     }
 
-    /*
-     * Each expected row contains:
-     * id | original timestamp | adjusted timestamp | adjustment type
+    /**
+     * Builds the expected pay-period JSON object from compact punch rows.
      *
-     * Badge, terminal, and alternating punch types are added below.
+     * Each row contains four fields separated by vertical bars:
+     * ID, original timestamp, adjusted timestamp, and adjustment type.
+     * The badge and terminal IDs apply to every row. Punch types
+     * alternate between clock in and clock out, starting with clock in.
+     *
+     * Serializes and deserializes the expected data so its value types
+     * match those produced when the actual JSON is deserialized.
+     *
+     * @param badgeid the badge ID shared by the expected punches
+     * @param terminalid the terminal ID shared by the expected punches
+     * @param totalminutes the expected total worked minutes
+     * @param absenteeism the expected formatted absenteeism percentage
+     * @param rows the expected punch records, each containing four fields
+     * @return the expected JSON object containing punches and totals
+     * @throws Exception if JSON processing fails
      */
     private JsonObject buildExpected(
             String badgeid,
@@ -79,6 +106,20 @@ public class JSONTest2 {
         );
     }
 
+    /**
+     * Retrieves the employee associated with a reference punch,
+     * determines the containing pay period, and retrieves its punches.
+     * Adjusts each punch using the employee's shift before encoding
+     * the punch list and totals as JSON.
+     *
+     * Compares decoded JSON objects so object key ordering
+     * does not affect the result.
+     *
+     * @param referencePunchId the ID of a punch identifying the employee
+     *                         and pay period to test
+     * @param expected the expected JSON object containing punches and totals
+     * @throws Exception if data retrieval, adjustment, or JSON processing fails
+     */
     private void assertPayPeriodJSON(
             int referencePunchId,
             JsonObject expected) throws Exception {
@@ -86,6 +127,7 @@ public class JSONTest2 {
         EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
         PunchDAO punchDAO = daoFactory.getPunchDAO();
 
+        // Use the reference punch to identify the employee.
         Punch reference = punchDAO.find(referencePunchId);
 
         assertNotNull("Reference punch should exist", reference);
@@ -104,10 +146,12 @@ public class JSONTest2 {
         LocalDate date =
                 reference.getOriginaltimestamp().toLocalDate();
 
+        // Find the Sunday starting the reference punch's pay period.
         LocalDate begin = date.with(
                 TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)
         );
 
+        // The pay period ends on the following Saturday.
         LocalDate end = begin.with(
                 TemporalAdjusters.next(DayOfWeek.SATURDAY)
         );
@@ -117,6 +161,7 @@ public class JSONTest2 {
 
         assertNotNull("Pay-period punch list should exist", punchlist);
 
+        // Apply shift rules before calculating totals and encoding JSON.
         for (Punch punch : punchlist) {
             punch.adjust(shift);
         }
@@ -132,6 +177,13 @@ public class JSONTest2 {
         assertEquals(expected, actual);
     }
 
+    /**
+     * Tests a first-shift pay period identified by a weekday punch.
+     * The expected list includes lunch punches and Saturday work,
+     * totaling 2340 minutes with 2.50% absenteeism.
+     *
+     * @throws Exception if test data retrieval or JSON processing fails
+     */
     @Test
     public void testJSONShift1Weekday() throws Exception {
 
@@ -165,6 +217,13 @@ public class JSONTest2 {
         assertPayPeriodJSON(3634, expected);
     }
 
+    /**
+     * Tests a first-shift pay period identified by a Saturday punch.
+     * Verifies weekday and weekend punches totaling 2880 minutes,
+     * with -20.00% absenteeism representing work above scheduled hours.
+     *
+     * @throws Exception if test data retrieval or JSON processing fails
+     */
     @Test
     public void testJSONShift1Weekend() throws Exception {
 
@@ -194,6 +253,14 @@ public class JSONTest2 {
         assertPayPeriodJSON(1087, expected);
     }
 
+    /**
+     * Tests a second-shift pay period that includes Saturday work.
+     * Verifies shift boundary adjustments, a dock penalty, interval
+     * rounding, and punches requiring no interval adjustment.
+     * Expected totals are 3090 minutes and -28.75% absenteeism.
+     *
+     * @throws Exception if test data retrieval or JSON processing fails
+     */
     @Test
     public void testJSONShift2Weekend() throws Exception {
 
