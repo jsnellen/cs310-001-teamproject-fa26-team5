@@ -3,6 +3,7 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
+import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
 import com.github.cliftonlabs.json_simple.Jsoner;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -27,6 +28,12 @@ import java.util.Map;
  * @author Arun Kamar Yadav (pay-period JSON encoding contribution)
  */
 public final class DAOUtility {
+    
+    
+    private static DailySchedule scheduleFor(Shift shift, DayOfWeek day) {
+            DailySchedule ds = shift.getDailySchedule(day);
+            return (ds != null) ? ds : shift.getDefaultSchedule();
+        }
 
     /**
      *
@@ -108,11 +115,10 @@ public final class DAOUtility {
                     if (previousOut != null
                             && adjusted.isAfter(previousOut)) {
 
-                        LocalDateTime lunchStart =
-                                date.atTime(shift.getLunchStart());
+                        DailySchedule ds = scheduleFor(shift, date.getDayOfWeek());
 
-                        LocalDateTime lunchStop =
-                                date.atTime(shift.getLunchStop());
+                        LocalDateTime lunchStart = date.atTime(ds.getLunchStart());
+                        LocalDateTime lunchStop = date.atTime(ds.getLunchStop());
 
                         // A recorded gap overlapping lunch means that
                         // lunch is already excluded from worked time.
@@ -167,11 +173,14 @@ public final class DAOUtility {
 
             // Automatically deduct lunch only on weekdays,
             // above the threshold, when no lunch was recorded.
+            DailySchedule ds = scheduleFor(shift, day);
+
             if (!weekend
-                    && minutes > shift.getLunchThreshold()
+                    && minutes > ds.getLunchThreshold()
                     && !recordedLunchBreaks.contains(date)) {
 
-                minutes -= shift.getLunchDuration();
+                minutes -= Duration.between(
+                        ds.getLunchStart(), ds.getLunchStop()).toMinutes();
             }
 
             total += minutes;
@@ -201,10 +210,23 @@ public final class DAOUtility {
     public static BigDecimal calculateAbsenteeism(
             ArrayList<Punch> punchlist, Shift shift) {
 
-        // The assignment currently assumes five scheduled workdays.
-        long scheduledMinutes =
-                (shift.getShiftDuration().longValue()
-                - shift.getLunchDuration().longValue()) * 5;
+        long scheduledMinutes = 0;
+
+        for (DayOfWeek d : new DayOfWeek[] {
+                DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
+                DayOfWeek.THURSDAY, DayOfWeek.FRIDAY }) {
+
+            DailySchedule ds = scheduleFor(shift, d);
+
+            // start == stop means a day off
+            if (ds.getShiftStart().equals(ds.getShiftStop())) {
+                continue;
+            }
+
+            scheduledMinutes +=
+                    Duration.between(ds.getShiftStart(), ds.getShiftStop()).toMinutes()
+                    - Duration.between(ds.getLunchStart(), ds.getLunchStop()).toMinutes();
+        }
 
         if (scheduledMinutes <= 0) {
             throw new IllegalArgumentException(

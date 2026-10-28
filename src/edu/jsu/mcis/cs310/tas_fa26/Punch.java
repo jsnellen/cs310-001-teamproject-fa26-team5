@@ -164,137 +164,153 @@ public class Punch {
      * @param s the shift whose rule set the punch needs to be adjusted to
      */
     public void adjust(Shift s) {
-        
-        if (s == null){
+
+        if (s == null) {
             throw new IllegalArgumentException(
                 "Shift must not be null."
             );
         }
-        
-        else if (s.getRoundInterval() < 0){
+
+        DailySchedule schedule = s.getDailySchedule(
+                originaltimestamp.getDayOfWeek());
+
+        if (schedule == null) {
+            schedule = s.getDefaultSchedule();
+        }
+
+        if (schedule.getRoundInterval() <= 0) {
             throw new IllegalArgumentException(
-                "Round interval must not be negative."
+                "Round interval must be positive."
             );
         }
 
         if (punchtype != EventType.TIME_OUT) {
 
             adjustmenttype = PunchAdjustmentType.NONE;
-            
+
             LocalTime originalTime = originaltimestamp.toLocalTime();
             LocalTime adjustedTime =
                     originaltimestamp.toLocalTime().withSecond(0).withNano(0);
 
-            if (originaltimestamp.getDayOfWeek().getValue() < 6) {
-                
-                switch(punchtype){
+            boolean dayOff = schedule.getShiftStart()
+                    .equals(schedule.getShiftStop());
+
+            if (originaltimestamp.getDayOfWeek().getValue() < 6
+                    && !dayOff) {
+
+                switch (punchtype) {
                     case EventType.CLOCK_IN:
-                        
-                        if((originalTime.isBefore(s.getShiftStart())
+
+                        if ((originalTime.isBefore(schedule.getShiftStart())
                                 && !originalTime
-                                        .isBefore(s.getShiftStart()
-                                                .minusMinutes(s.getRoundInterval())))
-                            || (originalTime.isAfter(s.getShiftStart())
+                                        .isBefore(schedule.getShiftStart()
+                                                .minusMinutes(schedule.getRoundInterval())))
+                            || (originalTime.isAfter(schedule.getShiftStart())
                                 && !originalTime
-                                        .isAfter(s.getShiftStart()
-                                                .plusMinutes(s.getGracePeriod())))){
-                            
-                            adjustedTime = s.getShiftStart();
+                                        .isAfter(schedule.getShiftStart()
+                                                .plusMinutes(schedule.getGracePeriod())))) {
+
+                            adjustedTime = schedule.getShiftStart();
                             adjustmenttype = PunchAdjustmentType.SHIFT_START;
-                            
+
                         }
-                        
-                        else if(!originalTime.isBefore(s.getLunchStart())
-                                && !originalTime.isAfter(s.getLunchStop())){
-                            
-                            adjustedTime = s.getLunchStop();
+
+                        else if (!originalTime.isBefore(schedule.getLunchStart())
+                                && !originalTime.isAfter(schedule.getLunchStop())) {
+
+                            adjustedTime = schedule.getLunchStop();
                             adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
-                            
+
                         }
-                        
-                        else if(originalTime.isAfter(s.getShiftStart())
+
+                        else if (originalTime.isAfter(schedule.getShiftStart())
                                 && !originalTime
-                                        .isAfter(s.getShiftStart()
-                                                .plusMinutes(s.getDockPenalty()))){
-                            
-                            adjustedTime = s.getShiftStart()
-                                    .plusMinutes(s.getDockPenalty());
+                                        .isAfter(schedule.getShiftStart()
+                                                .plusMinutes(schedule.getDockPenalty()))) {
+
+                            adjustedTime = schedule.getShiftStart()
+                                    .plusMinutes(schedule.getDockPenalty());
                             adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
-                            
+
                         }
-                        
+
                         break;
-                        
+
                     case EventType.CLOCK_OUT:
-                        
-                        if((originalTime.isAfter(s.getShiftStop())
+
+                        if ((originalTime.isAfter(schedule.getShiftStop())
                                 && !originalTime
-                                        .isAfter(s.getShiftStop()
-                                                .plusMinutes(s.getRoundInterval())))
-                            || (originalTime.isBefore(s.getShiftStop())
-                                && !originalTime.isBefore(s.getShiftStop()
-                                        .minusMinutes(s.getGracePeriod())))){
-                            
-                            adjustedTime = s.getShiftStop();
+                                        .isAfter(schedule.getShiftStop()
+                                                .plusMinutes(schedule.getRoundInterval())))
+                            || (originalTime.isBefore(schedule.getShiftStop())
+                                && !originalTime.isBefore(schedule.getShiftStop()
+                                        .minusMinutes(schedule.getGracePeriod())))) {
+
+                            adjustedTime = schedule.getShiftStop();
                             adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
-                            
+
                         }
-                        
-                        else if(!originalTime.isBefore(s.getLunchStart())
-                                && !originalTime.isAfter(s.getLunchStop())){
-                            
-                            adjustedTime = s.getLunchStart();
+
+                        else if (!originalTime.isBefore(schedule.getLunchStart())
+                                && !originalTime.isAfter(schedule.getLunchStop())) {
+
+                            adjustedTime = schedule.getLunchStart();
                             adjustmenttype = PunchAdjustmentType.LUNCH_START;
-                            
+
                         }
-                        
-                        else if(originalTime.isBefore(s.getShiftStop())
+
+                        else if (originalTime.isBefore(schedule.getShiftStop())
                                 && !originalTime
-                                        .isBefore(s.getShiftStop()
-                                                .minusMinutes(s.getDockPenalty()))){
-                            
-                            adjustedTime = s.getShiftStop().minusMinutes(s.getDockPenalty());
+                                        .isBefore(schedule.getShiftStop()
+                                                .minusMinutes(schedule.getDockPenalty()))) {
+
+                            adjustedTime = schedule.getShiftStop()
+                                    .minusMinutes(schedule.getDockPenalty());
                             adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
-                            
+
                         }
-                        
+
+                        break;
                 }
                 
             }
-            
-            if(originalTime.getMinute() % s.getRoundInterval() != 0
-                    && adjustmenttype == PunchAdjustmentType.NONE){
-                 
+
+            if (originalTime.getMinute() % schedule.getRoundInterval() != 0
+                    && adjustmenttype == PunchAdjustmentType.NONE) {
+
                 Integer minutesRounded = null;
-                Integer timeInSeconds = originaltimestamp.getMinute()*60
+                Integer timeInSeconds = originaltimestamp.getMinute() * 60
                         + originaltimestamp.getSecond();
-                
-                if(timeInSeconds % (s.getRoundInterval()*60)
-                        <= (s.getRoundInterval()*60)/2){
-                    
-                    minutesRounded = - (originaltimestamp.getMinute() % s.getRoundInterval());
-                    
+
+                if (timeInSeconds % (schedule.getRoundInterval() * 60)
+                        <= (schedule.getRoundInterval() * 60) / 2) {
+
+                    minutesRounded = -(originaltimestamp.getMinute()
+                            % schedule.getRoundInterval());
+
                 }
-                
-                else{
-                    
-                    minutesRounded = s.getRoundInterval() 
-                            - (originaltimestamp.getMinute() % s.getRoundInterval());
-                    
+
+                else {
+
+                    minutesRounded = schedule.getRoundInterval()
+                            - (originaltimestamp.getMinute()
+                                    % schedule.getRoundInterval());
+
                 }
-                
+
                 adjustedTime = adjustedTime.plusMinutes(minutesRounded);
                 adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
-                
+
             }
-            
+
             adjustedtimestamp = LocalDateTime.of(
                     originaltimestamp.toLocalDate(),
                     adjustedTime);
- 
+
         }
-        
+
     }
+
 
     /**
      * <p>Returns a formatted representation of the original punch.</p>
