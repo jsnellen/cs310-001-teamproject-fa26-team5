@@ -34,7 +34,7 @@ public class Shift {
             DateTimeFormatter.ofPattern("HH:mm");
     
     /** A list of shift schedules corresponding to each business day of the week. */
-    private HashMap<String, DailySchedule> dailyschedules;
+    private HashMap<String, DailySchedule> schedules;
 
     /**
      * Creates a shift from a map of database column names and values.
@@ -56,11 +56,11 @@ public class Shift {
         lunchduration = calculateDuration(defaultschedule.getLunchStart()
                 , defaultschedule.getLunchStop());
         
-        this.dailyschedules = new HashMap();
+        this.schedules = new HashMap();
         
         for(int i=DayOfWeek.MONDAY.getValue(); i<=DayOfWeek.FRIDAY.getValue(); i++){
             
-            dailyschedules.put(String.valueOf(i), defaultschedule);
+            schedules.put(String.valueOf(i), defaultschedule);
             
         }
 
@@ -212,7 +212,7 @@ public class Shift {
      * @return the schedule corresponding to the given day
      */
     public DailySchedule getDailySchedule(DayOfWeek day){
-        return dailyschedules.get(String.valueOf(day.getValue()));
+        return schedules.get(String.valueOf(day.getValue()));
     }
 
     /**
