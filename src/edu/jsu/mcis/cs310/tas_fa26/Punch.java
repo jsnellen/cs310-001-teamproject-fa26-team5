@@ -4,6 +4,8 @@ import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.io.*;
+import com.github.cliftonlabs.json_simple.*;
 
 /**
  * <p>Represents a punch event entered by an employee.</p>
@@ -11,7 +13,7 @@ import java.util.Locale;
  * @author Resh Vallukattil
  * @author Ahmad Ogletree
  */
-public class Punch {
+public class Punch implements Jsonable {
 
     /**
      * The unique database ID of the punch.
@@ -357,4 +359,34 @@ public class Punch {
     public String toString() {
         return printOriginal();
     }
+    
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+        
+    }
+    
+    @Override
+    public void toJson(final Writer writable) throws IOException{
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+    
+    private JsonObject toJsonObject() {
+
+        JsonObject json = new JsonObject();
+        
+        json.put("id", this.id);
+        json.put("terminalid", this.terminalid);
+        json.put("badge", this.badge.toJson());
+        json.put("originaltimestamp", this.originaltimestamp);
+        json.put("adjustedtimestamp", this.adjustedtimestamp);
+        json.put("punchtype", this.punchtype);
+        json.put("adjustmenttype", this.adjustmenttype);
+        
+        return json;
+        
+    }
+    
 }
