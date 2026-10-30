@@ -32,7 +32,7 @@ public class Shift {
     /** Formats scheduled times using the 24-hour HH:mm format. */
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
-    
+
     /** A list of shift schedules corresponding to each business day of the week. */
     private HashMap<String, DailySchedule> dailyschedules;
 
@@ -55,13 +55,13 @@ public class Shift {
                 , defaultschedule.getShiftStop());
         lunchduration = calculateDuration(defaultschedule.getLunchStart()
                 , defaultschedule.getLunchStop());
-        
+
         this.dailyschedules = new HashMap();
-        
+
         for(int i=DayOfWeek.MONDAY.getValue(); i<=DayOfWeek.FRIDAY.getValue(); i++){
-            
+
             dailyschedules.put(String.valueOf(i), defaultschedule);
-            
+
         }
 
     }
@@ -196,16 +196,16 @@ public class Shift {
     public Integer getLunchDuration() {
         return lunchduration;
     }
-    
+
     /**
      * Gets the default schedule containing the default ruleset of the shift.
-     * 
+     *
      * @return the default schedule
      */
     public DailySchedule getDefaultSchedule(){
         return defaultschedule;
     }
-    
+
     /**
      * Get the daily schedule of the corresponding day of the week.
      * @param day the business day of the schedule
@@ -213,6 +213,19 @@ public class Shift {
      */
     public DailySchedule getDailySchedule(DayOfWeek day){
         return dailyschedules.get(String.valueOf(day.getValue()));
+    }
+
+    /**
+     * Assigns a daily schedule to the specified day.
+     * Used to apply schedule overrides retrieved by ShiftDAO.
+     *
+     * @param day the day whose schedule will be replaced
+     * @param schedule the replacement daily schedule
+     */
+    public void setDailySchedule(
+            DayOfWeek day, DailySchedule schedule) {
+
+        dailyschedules.put(String.valueOf(day.getValue()), schedule);
     }
 
     /**
