@@ -6,6 +6,7 @@ import java.sql.*;
 public class BadgeDAO {
 
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
+    private static final String QUERY_CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
 
     private final DAOFactory daoFactory;
 
@@ -73,6 +74,56 @@ public class BadgeDAO {
 
         return badge;
 
+    }
+    
+    public boolean create(Badge b) {
+        
+        boolean result = false;
+        
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        try{
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if(conn.isValid(0)){
+                
+                ps = conn.prepareStatement(QUERY_CREATE);
+                ps.setString(1, b.getId());
+                ps.setString(2, b.getDescription());
+                
+                int updateCount = ps.executeUpdate();
+                
+                if(updateCount > 0){
+                    
+                    result = true;
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e){
+            e.printStackTrace();
+        } finally {
+            if(ps != null){
+                try{
+                    ps.close();
+                } catch (SQLException e){
+                    e.printStackTrace();
+                }
+            }
+            if(rs != null){
+                try{
+                    rs.close();
+                } catch (SQLException e){
+                    e.printStackTrace();
+                }
+            }
+        }
+        
+        return result;
+        
     }
 
 }
