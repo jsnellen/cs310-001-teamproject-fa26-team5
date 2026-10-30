@@ -285,7 +285,7 @@ public class Punch implements Jsonable {
                         + originaltimestamp.getSecond();
 
                 if (timeInSeconds % (schedule.getRoundInterval() * 60)
-                        <= (schedule.getRoundInterval() * 60) / 2) {
+                        < (schedule.getRoundInterval() * 60) / 2) {
 
                     minutesRounded = -(originaltimestamp.getMinute()
                             % schedule.getRoundInterval());
