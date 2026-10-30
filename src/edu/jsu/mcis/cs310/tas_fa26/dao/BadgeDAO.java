@@ -7,6 +7,7 @@ public class BadgeDAO {
 
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
     private static final String QUERY_CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
+    private static final String QUERY_DELETE = "DELETE FROM badge WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -81,7 +82,6 @@ public class BadgeDAO {
         boolean result = false;
         
         PreparedStatement ps = null;
-        ResultSet rs = null;
         
         try{
             
@@ -89,7 +89,7 @@ public class BadgeDAO {
             
             if(conn.isValid(0)){
                 
-                ps = conn.prepareStatement(QUERY_CREATE);
+                ps = conn.prepareStatement(QUERY_CREATE, Statement.NO_GENERATED_KEYS);
                 ps.setString(1, b.getId());
                 ps.setString(2, b.getDescription());
                 
@@ -113,9 +113,43 @@ public class BadgeDAO {
                     e.printStackTrace();
                 }
             }
-            if(rs != null){
+        }
+        
+        return result;
+        
+    }
+    
+    public boolean delete(String id){
+        
+        boolean result = false;
+        
+        PreparedStatement ps = null;
+        
+        try{
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if(conn.isValid(0)){
+                
+                ps = conn.prepareStatement(QUERY_DELETE);
+                ps.setString(1, id);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if(updateCount > 0){
+                    
+                    result = true;
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e){
+            e.printStackTrace();
+        } finally {
+            if(ps != null){
                 try{
-                    rs.close();
+                    ps.close();
                 } catch (SQLException e){
                     e.printStackTrace();
                 }
