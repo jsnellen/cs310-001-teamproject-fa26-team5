@@ -269,4 +269,37 @@ public class Version2_JSONTest3 {
 
     }
     
+    @Test
+    public void testEmployeeType(){
+        
+        String expectedJSON = "[{\"name\":\"PART_TIME\",\"description\":\"Temporary / Part-Time\",\"ordinal\":0},{\"name\":\"FULL_TIME\",\"description\":\"Full-Time\",\"ordinal\":1}]";
+        JsonArray expected = Jsoner.deserialize(expectedJSON, new JsonArray());
+        
+        assertEquals(expectedJSON, EmployeeType.toJson());
+        assertEquals(expected, Jsoner.deserialize(EmployeeType.toJson(), new JsonArray()));
+        
+    }
+    
+    @Test
+    public void testEventType(){
+        
+        String expectedJSON = "[{\"name\":\"CLOCK_OUT\",\"description\":\"CLOCK OUT\",\"ordinal\":0},{\"name\":\"CLOCK_IN\",\"description\":\"CLOCK IN\",\"ordinal\":1},{\"name\":\"TIME_OUT\",\"description\":\"TIME OUT\",\"ordinal\":2}]";
+        JsonArray expected = Jsoner.deserialize(expectedJSON, new JsonArray());
+        
+        assertEquals(expectedJSON, EventType.toJson());
+        assertEquals(expected, Jsoner.deserialize(EventType.toJson(), new JsonArray()));
+        
+    }
+    
+    @Test
+    public void testPunchAdjustmentType(){
+        
+        String expectedJSON = "[{\"name\":\"NONE\",\"description\":\"None\",\"ordinal\":0},{\"name\":\"SHIFT_START\",\"description\":\"Shift Start\",\"ordinal\":1},{\"name\":\"SHIFT_STOP\",\"description\":\"Shift Stop\",\"ordinal\":2},{\"name\":\"SHIFT_DOCK\",\"description\":\"Shift Dock\",\"ordinal\":3},{\"name\":\"LUNCH_START\",\"description\":\"Lunch Start\",\"ordinal\":4},{\"name\":\"LUNCH_STOP\",\"description\":\"Lunch Stop\",\"ordinal\":5},{\"name\":\"INTERVAL_ROUND\",\"description\":\"Interval Round\",\"ordinal\":6}]";
+        JsonArray expected = Jsoner.deserialize(expectedJSON, new JsonArray());
+        
+        assertEquals(expectedJSON, PunchAdjustmentType.toJson());
+        assertEquals(expected, Jsoner.deserialize(PunchAdjustmentType.toJson(), new JsonArray()));
+        
+    }
+    
 }

@@ -1,7 +1,5 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import java.io.Writer;
-import java.io.IOException;
 import com.github.cliftonlabs.json_simple.*;
 
 public enum EmployeeType implements JsonKey {

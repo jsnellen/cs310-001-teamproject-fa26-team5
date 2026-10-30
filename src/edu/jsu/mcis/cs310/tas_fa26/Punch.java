@@ -375,15 +375,31 @@ public class Punch implements Jsonable {
     
     private JsonObject toJsonObject() {
 
-        JsonObject json = new JsonObject();
+        StringWriter writer = new StringWriter();
         
+        try{
+            
+            this.badge.toJson(writer);
+            
+        } catch (IOException e){
+            
+            e.printStackTrace();
+            
+        }
+        
+        JsonObject json = new JsonObject();
+
         json.put("id", this.id);
         json.put("terminalid", this.terminalid);
-        json.put("badge", this.badge.toJson());
-        json.put("originaltimestamp", this.originaltimestamp);
-        json.put("adjustedtimestamp", this.adjustedtimestamp);
-        json.put("punchtype", this.punchtype);
-        json.put("adjustmenttype", this.adjustmenttype);
+        json.put("badge", Jsoner.deserialize(writer.toString(), new JsonObject()));
+        json.put("originaltimestamp"
+                , this.originaltimestamp
+                        .format(TIMESTAMP_FORMAT));
+        json.put("adjustedtimestamp"
+                , this.adjustedtimestamp
+                        .format(TIMESTAMP_FORMAT));
+        json.put("eventtype", this.punchtype.getValue());
+        json.put("adjustmenttype", this.adjustmenttype.getValue());
         
         return json;
         
