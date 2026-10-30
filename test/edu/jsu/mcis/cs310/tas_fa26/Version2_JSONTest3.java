@@ -7,6 +7,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import com.github.cliftonlabs.json_simple.*;
 import java.math.BigDecimal;
+import java.io.*;
 
 import org.junit.*;
 import static org.junit.Assert.*;
@@ -55,6 +56,53 @@ public class Version2_JSONTest3 {
     }
     
     @Test
+    public void testBadge2() throws Exception  {
+
+        /* Expected JSON Data */
+
+        String expectedJSON = "{\"id\":\"SC324\",\"description\":\"Security\"}";
+        JsonObject expected = (JsonObject)(Jsoner.deserialize(expectedJSON));
+
+        /* Create Badge */
+
+        Badge badge = new Badge("SC324", "Security");
+
+        /* JSON Conversion */
+
+        String actualJSON = badge.toJson();
+        JsonObject actual = (JsonObject)(Jsoner.deserialize(actualJSON));
+
+        /* Compare to Expected JSON */
+
+        assertEquals(expected, actual);
+
+    }
+
+    @Test
+    public void testBadge3() throws Exception  {
+
+        /* Expected JSON Data */
+
+        String expectedJSON = "{\"id\":\"M627\",\"description\":\"Manager\"}";
+        JsonObject expected = (JsonObject)(Jsoner.deserialize(expectedJSON));
+
+        /* Create Badge */
+
+        Badge badge = new Badge("M627", "Manager");
+
+        /* JSON Conversion */
+
+        StringWriter writable = new StringWriter();
+        badge.toJson(writable);
+        JsonObject actual = (JsonObject)(Jsoner.deserialize(writable.toString()));
+
+        /* Compare to Expected JSON */
+
+        assertEquals(expected, actual);
+
+    }
+    
+    @Test
     public void testDepartment1() {
         
         JsonObject expected = Jsoner.deserialize("{\"id\": \"expected\"}", new JsonObject());
@@ -87,6 +135,32 @@ public class Version2_JSONTest3 {
 
         assertEquals(expected, actual);
         
+    }
+    
+    @Test
+    public void testDepartment2() {
+
+        Department department = new Department(7, "Security", "912");
+
+        JsonObject json = Jsoner.deserialize(department.toJson(), new JsonObject());
+
+        assertEquals(7, ((Number) json.get("id")).intValue());
+        assertEquals("Security", json.get("description"));
+        assertEquals(912, ((Number) json.get("terminalid")).intValue());
+
+    }
+    
+    @Test
+    public void testDepartment3() {
+
+        Department department = new Department(12, "Human Resources", "0142");
+
+        JsonObject json = Jsoner.deserialize(department.toJson(), new JsonObject());
+
+        assertEquals(12, ((Number) json.get("id")).intValue());
+        assertEquals("Human Resources", json.get("description"));
+        assertEquals(142, ((Number) json.get("terminalid")).intValue());
+
     }
     
     @Test

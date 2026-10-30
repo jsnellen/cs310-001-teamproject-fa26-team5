@@ -29,7 +29,15 @@ import java.util.Map;
  */
 public final class DAOUtility {
     
-    
+/**
+ * Returns the daily schedule in effect for the given day of the week,
+ * falling back to the shift's default schedule if no entry exists.
+ *
+ * @author Vehbi Bera Papuccu
+ * @param shift the shift containing the daily schedules
+ * @param day the day of the week
+ * @return the schedule that applies on that day, never null
+ */    
     private static DailySchedule scheduleFor(Shift shift, DayOfWeek day) {
             DailySchedule ds = shift.getDailySchedule(day);
             return (ds != null) ? ds : shift.getDefaultSchedule();
@@ -52,17 +60,20 @@ public final class DAOUtility {
     }
 
     /**
-     * Calculates the total minutes worked from a list of punches.
-     * Matches clock-in and clock-out punches, applies lunch deductions
-     * when needed, and calculates the total worked time.
-     *
-     * @param punchlist the list of employee punches
-     * @param shift the employee's assigned shift
-     * @return the total number of minutes worked
-     * @throws IllegalArgumentException if a punch is not adjusted
-     *         or a clock-out occurs before a clock-in
-     * @throws ArithmeticException if the total exceeds the int range
-     */
+    * Calculates the total minutes worked from a list of punches.
+    * Matches clock-in and clock-out punches, applies lunch deductions
+    * when needed, and calculates the total worked time. The lunch
+    * threshold and lunch period for each day are taken from that day's
+    * schedule in the shift, not from the shift defaults.
+    *
+    * @author Vehbi Bera Papuçcu
+    * @param punchlist the list of employee punches
+    * @param shift the employee's assigned shift
+    * @return the total number of minutes worked
+    * @throws IllegalArgumentException if a punch is not adjusted
+    *         or a clock-out occurs before a clock-in
+    * @throws ArithmeticException if the total exceeds the int range
+    */
 
     public static int calculateTotalMinutes(
             ArrayList<Punch> punchlist, Shift shift) {
@@ -197,7 +208,9 @@ public final class DAOUtility {
      * is calculated as scheduled minutes minus worked minutes, divided
      * by scheduled minutes and multiplied by 100. Negative values
      * indicate that the employee worked more than the scheduled time.
-     *
+     * 
+     * Vehbi Bera Papuccu also helped with version 2 of the code
+     * 
      * @param punchlist the employee's adjusted punches for the pay period
      * @param shift the employee's assigned shift
      * @return the absenteeism percentage rounded to two decimal places
@@ -206,6 +219,7 @@ public final class DAOUtility {
      *         a required adjusted timestamp is missing, or a paired
      *         clock-out precedes its clock-in
      * @throws ArithmeticException if total worked minutes exceed the int range
+     * @author Vehbi Bera Papuccu
      */
     public static BigDecimal calculateAbsenteeism(
             ArrayList<Punch> punchlist, Shift shift) {
