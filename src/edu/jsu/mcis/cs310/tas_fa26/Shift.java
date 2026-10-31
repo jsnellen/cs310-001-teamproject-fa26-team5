@@ -1,18 +1,24 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.DayOfWeek;
 import java.util.HashMap;
 
 /**
- * Represents a shift's scheduled work hours, lunch break,
- * and rules for adjusting punches and deducting lunch.
+ * Represents a shift's default schedule and daily schedules,
+ * including rules for adjusting punches and deducting lunch.
+ * Supports serialization of the shift and its nested schedules.
  *
  * @author Arun Kamar Yadav
  */
-public class Shift {
+public class Shift implements Jsonable {
 
     /** The unique ID of the shift. */
     private final Integer id;
@@ -23,59 +29,66 @@ public class Shift {
     /** The default schedule ruleset. */
     private final DailySchedule defaultschedule;
 
-    /** The total shift duration in minutes, including the lunch break. */
+    /** The default shift duration in minutes, including lunch. */
     private final Integer shiftduration;
 
-    /** The scheduled lunch break duration in minutes. */
+    /** The default lunch break duration in minutes. */
     private final Integer lunchduration;
 
     /** Formats scheduled times using the 24-hour HH:mm format. */
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
 
-    /** A list of shift schedules corresponding to each business day of the week. */
+    /** Daily schedules indexed by numeric day-of-week strings. */
     private HashMap<String, DailySchedule> dailyschedules;
 
     /**
-     * Creates a shift from a map of database column names and values.
-     * Parses the scheduled times and adjustment rules, then calculates
-     * the shift and lunch durations.
+     * Creates a shift with a default daily schedule.
+     * Initially assigns that schedule to Monday through Friday.
      *
-     * @param id The primary key field
-     * @param description A description of the shift
-     * @param defaultschedule The default schedule of the shift
+     * @param id the shift ID
+     * @param description the shift description
+     * @param defaultschedule the default daily schedule
      */
-    public Shift(Integer id, String description, DailySchedule defaultschedule) {
+    public Shift(
+            Integer id,
+            String description,
+            DailySchedule defaultschedule) {
 
         this.id = id;
         this.description = description;
         this.defaultschedule = defaultschedule;
 
-        shiftduration = calculateDuration(defaultschedule.getShiftStart()
-                , defaultschedule.getShiftStop());
-        lunchduration = calculateDuration(defaultschedule.getLunchStart()
-                , defaultschedule.getLunchStop());
+        shiftduration = calculateDuration(
+                defaultschedule.getShiftStart(),
+                defaultschedule.getShiftStop()
+        );
 
-        this.dailyschedules = new HashMap();
+        lunchduration = calculateDuration(
+                defaultschedule.getLunchStart(),
+                defaultschedule.getLunchStop()
+        );
 
-        for(int i=DayOfWeek.MONDAY.getValue(); i<=DayOfWeek.FRIDAY.getValue(); i++){
+        dailyschedules = new HashMap<>();
+
+        for (int i = DayOfWeek.MONDAY.getValue();
+                i <= DayOfWeek.FRIDAY.getValue(); i++) {
 
             dailyschedules.put(String.valueOf(i), defaultschedule);
-
         }
-
     }
 
     /**
      * Calculates the duration between two times in whole minutes.
-     * If the stop time is earlier than the start time, it is treated
-     * as occurring on the following day. Equal times produce zero minutes.
+     * A stop earlier than the start is treated as occurring
+     * on the following day. Equal times produce zero minutes.
      *
      * @param start the starting time
      * @param stop the ending time
      * @return the duration in whole minutes
      */
-    private static int calculateDuration(LocalTime start, LocalTime stop) {
+    private static int calculateDuration(
+            LocalTime start, LocalTime stop) {
 
         Duration duration = Duration.between(start, stop);
 
@@ -105,43 +118,43 @@ public class Shift {
     }
 
     /**
-     * Gets the scheduled starting time of the shift.
+     * Gets the default scheduled starting time.
      *
-     * @return the shift start time
+     * @return the default shift start time
      */
     public LocalTime getShiftStart() {
         return defaultschedule.getShiftStart();
     }
 
     /**
-     * Gets the scheduled ending time of the shift.
+     * Gets the default scheduled ending time.
      *
-     * @return the shift stop time
+     * @return the default shift stop time
      */
     public LocalTime getShiftStop() {
         return defaultschedule.getShiftStop();
     }
 
     /**
-     * Gets the scheduled starting time of the lunch break.
+     * Gets the default starting time of the lunch break.
      *
-     * @return the lunch start time
+     * @return the default lunch start time
      */
     public LocalTime getLunchStart() {
         return defaultschedule.getLunchStart();
     }
 
     /**
-     * Gets the scheduled ending time of the lunch break.
+     * Gets the default ending time of the lunch break.
      *
-     * @return the lunch stop time
+     * @return the default lunch stop time
      */
     public LocalTime getLunchStop() {
         return defaultschedule.getLunchStop();
     }
 
     /**
-     * Gets the interval used for punch rounding.
+     * Gets the default interval used for punch rounding.
      *
      * @return the rounding interval in minutes
      */
@@ -150,7 +163,7 @@ public class Shift {
     }
 
     /**
-     * Gets the grace period allowed at the start and end of the shift.
+     * Gets the default grace period at shift boundaries.
      *
      * @return the grace period in minutes
      */
@@ -159,7 +172,7 @@ public class Shift {
     }
 
     /**
-     * Gets the penalty used to adjust qualifying late clock-in
+     * Gets the default penalty for qualifying late clock-in
      * and early clock-out punches outside the grace period.
      *
      * @return the dock penalty in minutes
@@ -169,8 +182,8 @@ public class Shift {
     }
 
     /**
-     * Gets the daily work threshold that must be exceeded
-     * before an automatic lunch deduction may apply.
+     * Gets the default daily work threshold above which
+     * an automatic lunch deduction may apply.
      *
      * @return the lunch threshold in minutes
      */
@@ -179,39 +192,39 @@ public class Shift {
     }
 
     /**
-     * Gets the duration from the scheduled shift start to its stop,
-     * including the lunch break.
+     * Gets the default shift duration, including lunch.
      *
-     * @return the shift duration in minutes
+     * @return the default shift duration in minutes
      */
     public Integer getShiftDuration() {
         return shiftduration;
     }
 
     /**
-     * Gets the scheduled lunch break duration.
+     * Gets the default lunch break duration.
      *
-     * @return the lunch duration in minutes
+     * @return the default lunch duration in minutes
      */
     public Integer getLunchDuration() {
         return lunchduration;
     }
 
     /**
-     * Gets the default schedule containing the default ruleset of the shift.
+     * Gets the default daily schedule.
      *
      * @return the default schedule
      */
-    public DailySchedule getDefaultSchedule(){
+    public DailySchedule getDefaultSchedule() {
         return defaultschedule;
     }
 
     /**
-     * Get the daily schedule of the corresponding day of the week.
-     * @param day the business day of the schedule
-     * @return the schedule corresponding to the given day
+     * Gets the schedule assigned to a particular day.
+     *
+     * @param day the requested day of the week
+     * @return the assigned schedule, or null if none is assigned
      */
-    public DailySchedule getDailySchedule(DayOfWeek day){
+    public DailySchedule getDailySchedule(DayOfWeek day) {
         return dailyschedules.get(String.valueOf(day.getValue()));
     }
 
@@ -229,10 +242,54 @@ public class Shift {
     }
 
     /**
-     * Returns the shift description, scheduled work and lunch times,
+     * Builds a JSON object containing the shift's identity,
+     * default schedule, and schedules indexed by day of the week.
+     * DailySchedule objects serialize as nested JSON objects.
+     *
+     * @return a new JSON object containing the shift information
+     */
+    private JsonObject toJsonObject() {
+
+        JsonObject schedule = new JsonObject();
+        schedule.putAll(dailyschedules);
+
+        JsonObject json = new JsonObject();
+
+        json.put("id", id);
+        json.put("description", description);
+        json.put("defaultschedule", defaultschedule);
+        json.put("schedule", schedule);
+
+        return json;
+    }
+
+    /**
+     * Serializes the shift and its nested daily schedules to JSON.
+     *
+     * @return the shift as a JSON string
+     */
+    @Override
+    public String toJson() {
+        return Jsoner.serialize(toJsonObject());
+    }
+
+    /**
+     * Writes the shift and its nested daily schedules as JSON.
+     * Does not close or flush the supplied writer.
+     *
+     * @param writable the writer receiving the JSON
+     * @throws IOException if writing fails
+     */
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        toJsonObject().toJson(writable);
+    }
+
+    /**
+     * Returns the shift description, default work and lunch times,
      * and their durations as a formatted string.
      *
-     * @return a formatted summary of the shift
+     * @return a formatted summary of the default shift schedule
      */
     @Override
     public String toString() {
