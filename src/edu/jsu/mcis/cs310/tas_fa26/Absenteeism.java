@@ -1,5 +1,10 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -12,7 +17,7 @@ import java.time.temporal.TemporalAdjusters;
  *
  * @author Resh Vallukattil
  */
-public class Absenteeism {
+public class Absenteeism implements Jsonable {
 
     /**
      * The employee associated with this absenteeism record.
@@ -74,6 +79,55 @@ public class Absenteeism {
      */
     public BigDecimal getPercentage() {
         return percentage;
+    }
+
+    /**
+     * <p>Converts this absenteeism record to JSON format.</p>
+     *
+     * @return the absenteeism record represented as a JSON string
+     */
+    @Override
+    public String toJson() {
+
+        JsonObject json = toJsonObject();
+
+        return Jsoner.serialize(json);
+    }
+
+    /**
+     * <p>Writes this absenteeism record in JSON format to the specified
+     * writer.</p>
+     *
+     * @param writable the writer receiving the JSON data
+     * @throws IOException if the JSON cannot be written
+     */
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+
+        JsonObject json = toJsonObject();
+
+        json.toJson(writable);
+    }
+
+    /**
+     * <p>Creates the JSON object used to serialize this absenteeism
+     * record.</p>
+     *
+     * @return a JSON object containing the absenteeism information
+     */
+    private JsonObject toJsonObject() {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+        JsonObject json = new JsonObject();
+
+        json.put("payperiod", payperiod.format(formatter));
+        json.put("percentage", percentage.setScale(
+                4, RoundingMode.HALF_UP));
+        json.put("employee", employee);
+
+        return json;
     }
 
     /**

@@ -1,6 +1,10 @@
-
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -10,7 +14,7 @@ import java.time.format.DateTimeFormatter;
  *
  * @author Omer Avci
  */
-public class Employee {
+public class Employee implements Jsonable {
 
     /** The unique ID of the employee. */
     private final int id;
@@ -149,6 +153,60 @@ public class Employee {
     }
 
     /**
+     * Converts this employee to JSON format.
+     *
+     * @return the employee represented as a JSON string
+     */
+    @Override
+    public String toJson() {
+
+        JsonObject json = toJsonObject();
+
+        return Jsoner.serialize(json);
+    }
+
+    /**
+     * Writes this employee in JSON format to the specified writer.
+     *
+     * @param writable the writer receiving the JSON data
+     * @throws IOException if the JSON cannot be written
+     */
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+
+        JsonObject json = toJsonObject();
+
+        json.toJson(writable);
+    }
+
+    /**
+     * Creates the JSON object used to serialize this employee.
+     *
+     * @return a JSON object containing the employee information
+     */
+    private JsonObject toJsonObject() {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+        JsonObject json = new JsonObject();
+
+        json.put("id", id);
+        json.put("firstname", firstname);
+        json.put("middlename", middlename);
+        json.put("lastname", lastname);
+        json.put("employeetype", type.toString());
+        json.put("active", active.format(formatter));
+        json.put("inactive", null);
+
+        json.put("badge", badge);
+        json.put("department", department);
+        json.put("shift", shift);
+
+        return json;
+    }
+
+    /**
      * Returns the employee information as a formatted string.
      *
      * @return a string containing the employee's information
@@ -156,7 +214,8 @@ public class Employee {
     @Override
     public String toString() {
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
         return "ID #" + id
                 + ": " + lastname + ", " + firstname + " " + middlename
