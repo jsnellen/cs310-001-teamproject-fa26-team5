@@ -25,16 +25,28 @@ public enum PunchAdjustmentType implements JsonKey {
         return description;
     }
     
+    /**
+     * Obtains the key name of the punch adjustment type.
+     * @return the punch adjustment type key converted to lowercase
+     */
     @Override
     public String getKey() {
         return this.name().toLowerCase();
     }
     
+    /**
+     * Obtains the value of the punch adjustment type.
+     * @return the supplied description of the punch adjustment type enum
+     */
     @Override
     public Object getValue() {
         return this.description;
     }
     
+    /**
+     * Converts the {@code PunchAdjustmentType} enum to a serialized JSON string
+     * @return the punch adjustment enumeration as a serialized JSON string
+     */
     public static String toJson(){
         
         JsonArray json = new JsonArray();

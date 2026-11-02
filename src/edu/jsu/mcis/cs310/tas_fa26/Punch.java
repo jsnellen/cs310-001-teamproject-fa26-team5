@@ -360,6 +360,10 @@ public class Punch implements Jsonable {
         return printOriginal();
     }
     
+    /**
+     * Converts the punch to a serialized JSON string
+     * @return the punch as a serialized JSON string
+     */
     @Override
     public String toJson() {
         final JsonObject json = toJsonObject();
@@ -367,39 +371,36 @@ public class Punch implements Jsonable {
         
     }
     
+    /**
+     * <p>Writes the punch formatted to a JSON object to the specified writer.</p>
+     * @param writable the writer receiving the JSON data
+     * @throws IOException if the JSON cannot be written
+     */
     @Override
     public void toJson(final Writer writable) throws IOException{
         final JsonObject json = toJsonObject();
         json.toJson(writable);
     }
     
+    /**
+     * <p>Obtains a JSON object from the punch data to be serialized.</p>
+     * @return the punch formatted to a JSON object
+     */
     private JsonObject toJsonObject() {
 
-        StringWriter writer = new StringWriter();
-        
-        try{
-            
-            this.badge.toJson(writer);
-            
-        } catch (IOException e){
-            
-            e.printStackTrace();
-            
-        }
-        
         JsonObject json = new JsonObject();
 
-        json.put("id", this.id);
-        json.put("terminalid", this.terminalid);
-        json.put("badge", Jsoner.deserialize(writer.toString(), new JsonObject()));
+        json.put("id", id);
+        json.put("terminalid", terminalid);
+        json.put("badge", badge);
         json.put("originaltimestamp"
-                , this.originaltimestamp
+                , originaltimestamp
                         .format(TIMESTAMP_FORMAT));
         json.put("adjustedtimestamp"
-                , this.adjustedtimestamp
+                , adjustedtimestamp
                         .format(TIMESTAMP_FORMAT));
-        json.put("eventtype", this.punchtype.getValue());
-        json.put("adjustmenttype", this.adjustmenttype.getValue());
+        json.put("eventtype", punchtype.getValue());
+        json.put("adjustmenttype", adjustmenttype.getValue());
         
         return json;
         

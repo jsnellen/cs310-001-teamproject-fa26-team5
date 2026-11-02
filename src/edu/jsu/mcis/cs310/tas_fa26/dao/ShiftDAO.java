@@ -144,7 +144,7 @@ public class ShiftDAO {
             throw new DAOException(e.getMessage());
         }
 
-        return shiftId == null ? null : find(shiftId.intValue());
+        return shiftId == null ? null : find(shiftId);
     }
 
     /**

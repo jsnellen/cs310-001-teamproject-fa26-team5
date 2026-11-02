@@ -89,7 +89,7 @@ public class Department implements Jsonable {
         
         json.put("id", this.id);
         json.put("description", this.description);
-        json.put("terminalid", Integer.parseInt(this.terminalid));
+        json.put("terminalid", Integer.valueOf(this.terminalid));
         return json;
     }
     

@@ -19,16 +19,28 @@ public enum EmployeeType implements JsonKey {
         return description;
     }
     
+    /**
+     * Obtains the key name of the employee type.
+     * @return the employee type key converted to lowercase
+     */
     @Override
     public String getKey() {
         return this.name().toLowerCase();
     }
     
+    /**
+     * Obtains the value of the employee type.
+     * @return the supplied description of the employee type enum
+     */
     @Override
     public Object getValue() {
         return this.description;
     }
     
+    /**
+     * Converts the {@code EmployeeType} enum to a serialized JSON string
+     * @return the employee enumeration as a serialized JSON string
+     */
     public static String toJson(){
         
         JsonArray json = new JsonArray();

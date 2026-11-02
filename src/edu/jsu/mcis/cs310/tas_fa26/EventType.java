@@ -21,16 +21,28 @@ public enum EventType implements JsonKey {
         return description;
     }
     
+    /**
+     * Obtains the key name of the event type.
+     * @return the employee type key converted to lowercase
+     */
     @Override
     public String getKey() {
         return this.name().toLowerCase();
     }
     
+    /**
+     * Obtains the value of the event type.
+     * @return the supplied description of the employee type enum
+     */
     @Override
     public Object getValue() {
         return this.description;
     }
     
+    /**
+     * Converts the {@code EventType} enum to a serialized JSON string
+     * @return the event enumeration as a serialized JSON string
+     */
     public static String toJson(){
         
         JsonArray json = new JsonArray();
