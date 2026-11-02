@@ -8,6 +8,7 @@ public class BadgeDAO {
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
     private static final String QUERY_CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
     private static final String QUERY_DELETE = "DELETE FROM badge WHERE id = ?";
+    private static final String QUERY_UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -159,5 +160,49 @@ public class BadgeDAO {
         return result;
         
     }
+    
+    public boolean update(Badge b) {
+
+    boolean result = false;
+
+    PreparedStatement ps = null;
+
+    try {
+
+        Connection conn = daoFactory.getConnection();
+
+        if (conn.isValid(0)) {
+
+            ps = conn.prepareStatement(QUERY_UPDATE);
+            ps.setString(1, b.getDescription());
+            ps.setString(2, b.getId());
+
+            int updateCount = ps.executeUpdate();
+
+            if (updateCount == 1) {
+
+                result = true;
+
+            }
+
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+    } finally {
+
+        if (ps != null) {
+            try {
+                ps.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+    return result;
+
+}
 
 }

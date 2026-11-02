@@ -80,4 +80,64 @@ public class Version2_BadgeCreateDeleteTest {
 
     }
     
+    
+    @Test
+    public void testUpdateBadge1() {
+
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Create New Badge Object */
+
+        Badge b = new Badge("Smith, Daniel Q");
+
+        /* Insert New Badge */
+
+        badgeDAO.delete(b.getId());
+        assertEquals(true, badgeDAO.create(b));
+
+        /* Update Badge Description */
+
+        Badge updated = new Badge(b.getId(), "Updated Badge Description");
+
+        boolean result = badgeDAO.update(updated);
+
+        /* Check Update Result */
+
+        assertEquals(true, result);
+
+        /* Retrieve Updated Badge */
+
+        Badge updatedBadge = badgeDAO.find(b.getId());
+
+        /* Compare Badge to Expected Values */
+
+        assertEquals(b.getId(), updatedBadge.getId());
+        assertEquals("Updated Badge Description", updatedBadge.getDescription());
+
+        /* Restore Original Database Record */
+
+        badgeDAO.delete(b.getId());
+
+    }
+
+    @Test
+    public void testUpdateBadge2() {
+
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Create Badge Object That Does Not Exist */
+
+        Badge b = new Badge("FFFFFFFF", "Nonexistent Badge");
+
+        /* Attempt to Update Badge */
+
+        boolean result = badgeDAO.update(b);
+
+        /* Check Update Result */
+
+        assertEquals(false, result);
+
+    }
+
+    
 }
