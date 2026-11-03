@@ -58,21 +58,32 @@ public final class DAOFactory {
      public ShiftDAO getShiftDAO() {
         return new ShiftDAO(this);
     }
+     
      /**
- * <p>Creates and returns a PunchDAO associated with this factory.</p>
- *
- * @return a new PunchDAO
- */
+    * <p>Creates and returns a PunchDAO associated with this factory.</p>
+    *
+    * @return a new PunchDAO
+    */
     public PunchDAO getPunchDAO() {
        return new PunchDAO(this);
     }
-/**
- * <p>Creates and returns an AbsenteeismDAO associated with this factory.</p>
- *
- * @return a new AbsenteeismDAO
- */
+    
+    /**
+     * <p>Creates and returns an AbsenteeismDAO associated with this factory.</p>
+     *
+     * @return a new AbsenteeismDAO
+     */
     public AbsenteeismDAO getAbsenteeismDAO() {
        return new AbsenteeismDAO(this);
+    }
+    
+    /**
+     * <p>Creates and returns a {@code ReportDAO} associated with this factory.</p>
+     * 
+     * @return a new {@code ReportDAO}
+     */
+    public ReportDAO getReportDAO() {
+        return new ReportDAO(this);
     }
 
 }

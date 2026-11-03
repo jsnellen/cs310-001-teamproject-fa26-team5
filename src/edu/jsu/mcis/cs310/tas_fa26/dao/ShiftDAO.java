@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -198,11 +199,11 @@ public class ShiftDAO {
                 ps.setString(2, badge.getId());
                 ps.setDate(
                         3,
-                        java.sql.Date.valueOf(currentDate)
+                        Date.valueOf(currentDate)
                 );
                 ps.setDate(
                         4,
-                        java.sql.Date.valueOf(currentDate)
+                        Date.valueOf(currentDate)
                 );
 
                 try (ResultSet rs = ps.executeQuery()) {
