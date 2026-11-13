@@ -72,6 +72,37 @@ public class ReportDAO {
             + "WHERE departmentid = ? "
             + "ORDER BY name";
     
+    /**
+     * A query to retrieve employee information for all departments.
+     */
+    private static final String QUERY_EMPLOYEE_SUMMARY =
+            "SELECT e.firstname, e.middlename, e.lastname, "
+            + "e.badgeid, e.active, "
+            + "d.description AS department, "
+            + "t.description AS employeetype, "
+            + "s.description AS shift "
+            + "FROM employee e "
+            + "JOIN department d ON e.departmentid = d.id "
+            + "JOIN employeetype t ON e.employeetypeid = t.id "
+            + "JOIN shift s ON e.shiftid = s.id "
+            + "ORDER BY department, firstname, lastname, middlename";
+
+    /**
+     * A query to retrieve employee information for a specific department.
+     */
+    private static final String QUERY_EMPLOYEE_SUMMARY_BY_DEPARTMENT =
+            "SELECT e.firstname, e.middlename, e.lastname, "
+            + "e.badgeid, e.active, "
+            + "d.description AS department, "
+            + "t.description AS employeetype, "
+            + "s.description AS shift "
+            + "FROM employee e "
+            + "JOIN department d ON e.departmentid = d.id "
+            + "JOIN employeetype t ON e.employeetypeid = t.id "
+            + "JOIN shift s ON e.shiftid = s.id "
+            + "WHERE e.departmentid = ? "
+            + "ORDER BY department, firstname, lastname, middlename";
+    
     /** Factory used to obtain the shared database connection. */
     private final DAOFactory daoFactory;
     
@@ -162,6 +193,101 @@ public class ReportDAO {
         return results;
         
     }
+    
+    /**
+    * Generates a summary of employee information.
+    *
+    * @param departmentID the department to include, or null for all departments
+    * @return a JSON array containing employee summary information
+    */
+    public String getEmployeeSummary(Integer departmentID) {
+
+        String results = "[]";
+
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+
+            Connection conn = daoFactory.getConnection();
+
+            if (conn.isValid(0)) {
+
+                ps = departmentID == null
+                        ? conn.prepareStatement(QUERY_EMPLOYEE_SUMMARY)
+                        : conn.prepareStatement(QUERY_EMPLOYEE_SUMMARY_BY_DEPARTMENT);
+
+                if (departmentID != null) {
+                    ps.setInt(1, departmentID);
+                }
+
+                boolean hasResults = ps.execute();
+
+                if (hasResults) {
+
+                    JsonArray summary = new JsonArray();
+
+                    rs = ps.getResultSet();
+
+                    DateTimeFormatter dateFormat =
+                            DateTimeFormatter.ofPattern("MM/dd/yyyy");
+
+                    while (rs.next()) {
+
+                        JsonObject record = new JsonObject();
+
+                        record.put("firstname", rs.getString("firstname"));
+                        record.put("middlename", rs.getString("middlename"));
+                        record.put("lastname", rs.getString("lastname"));
+                        record.put("badgeid", rs.getString("badgeid"));
+
+                        LocalDate activeDate = rs.getTimestamp("active")
+                                .toLocalDateTime().toLocalDate();
+
+                        record.put("active", activeDate.format(dateFormat));
+
+                        record.put("department", rs.getString("department"));
+                        record.put("employeetype", rs.getString("employeetype"));
+                        record.put("shift", rs.getString("shift"));
+
+                        summary.add(record);
+
+                    }
+
+                    results = Jsoner.serialize(summary);
+
+                }
+
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+        } finally {
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+
+        }
+
+        return results;
+
+    }
+    
     /**
      * Generates a report showing which employees are in or out at the specified time.
      *
