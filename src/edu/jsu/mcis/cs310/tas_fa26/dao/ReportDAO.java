@@ -1,5 +1,17 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
+import edu.jsu.mcis.cs310.tas_fa26.EmployeeType;
+import edu.jsu.mcis.cs310.tas_fa26.Employee;
+import edu.jsu.mcis.cs310.tas_fa26.Shift;
+import edu.jsu.mcis.cs310.tas_fa26.EventType;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.sql.Timestamp;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import com.github.cliftonlabs.json_simple.*;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8,7 +20,7 @@ import java.sql.SQLException;
 
 /**
  *<p>Provides database access to generate reports.</p>
- * @author Ahmad Ogletree
+ * @author Ahmad Ogletree, Omer Avci 
  */
 public class ReportDAO {
     
@@ -20,6 +32,35 @@ public class ReportDAO {
             + "FROM employee e JOIN department d ON e.departmentid = d.id "
             + "JOIN employeetype t ON e.employeetypeid = t.id JOIN badge b ON e.badgeid = b.id "
             + "ORDER BY name";
+    
+    /**
+     * <p>A query to retrieve all employee IDs.</p>
+     */
+    private static final String QUERY_EMPLOYEES =
+            "SELECT id FROM employee";
+    
+    /**
+     * <p>A query to retrieve employee IDs for a specific department.</p>
+     */
+
+    private static final String QUERY_EMPLOYEES_BY_DEPARTMENT =
+            "SELECT id FROM employee WHERE departmentid = ?";
+    
+    /**
+     * <p>A query to retrieve the latest event for an employee's badge
+     * at or before a specified timestamp.</p>
+     */
+    private static final String QUERY_LATEST_EVENT =
+            "SELECT eventtypeid, timestamp FROM event "
+            + "WHERE badgeid = ? AND timestamp <= ? "
+            + "ORDER BY timestamp DESC, id DESC LIMIT 1";
+    
+    /**
+     * <p>A date and time formatter used for the Who's In / Who's Out report.</p>
+     */
+
+    private static final DateTimeFormatter REPORT_FORMAT =
+            DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss", Locale.US);
     
     /**
      * <p>A query to retrieve a summary of employee information from a given department ordered by name.</p>
@@ -121,5 +162,162 @@ public class ReportDAO {
         return results;
         
     }
-    
+    /**
+     * Generates a report showing which employees are in or out at the specified time.
+     *
+     * @param timestamp the date and time of the report
+     * @param departmentID the department to include, or null for all departments
+     * @return a JSON array containing the employee status report
+     */
+    public String getWhosInWhosOut(LocalDateTime timestamp, Integer departmentID) {
+
+        JsonArray report = new JsonArray();
+
+        if (timestamp == null) {
+            return Jsoner.serialize(report);
+        }
+
+        List<ReportEntry> entries = new ArrayList<>();
+
+        Connection conn = daoFactory.getConnection();
+
+        try {
+
+            if (conn == null || !conn.isValid(0)) {
+                return Jsoner.serialize(report);
+            }
+
+            List<Integer> employeeIDs = new ArrayList<>();
+
+            String employeeQuery = departmentID == null
+                    ? QUERY_EMPLOYEES : QUERY_EMPLOYEES_BY_DEPARTMENT;
+
+            try (PreparedStatement ps = conn.prepareStatement(employeeQuery)) {
+
+                if (departmentID != null) {
+                    ps.setInt(1, departmentID);
+                }
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+                        employeeIDs.add(rs.getInt("id"));
+                    }
+
+                }
+            }
+
+            for (Integer employeeID : employeeIDs) {
+
+                Employee employee = daoFactory.getEmployeeDAO().find(employeeID);
+
+                if (employee == null) {
+                    continue;
+                }
+
+                String status = "Out";
+                LocalDateTime arrived = null;
+
+                try (PreparedStatement ps = conn.prepareStatement(QUERY_LATEST_EVENT)) {
+
+                    ps.setString(1, employee.getBadge().getId());
+                    ps.setTimestamp(2, Timestamp.valueOf(timestamp));
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            int eventTypeID = rs.getInt("eventtypeid");
+
+                            if (eventTypeID == EventType.CLOCK_IN.ordinal()) {
+                                status = "In";
+                                arrived = rs.getTimestamp("timestamp").toLocalDateTime();
+                            }
+
+                        }
+                    }
+                }
+
+                Shift shift = daoFactory.getShiftDAO().find(
+                        employee.getBadge(), timestamp.toLocalDate());
+
+                String shiftDescription = shift == null
+                        ? "" : shift.getDescription();
+
+                entries.add(new ReportEntry(
+                        employee,
+                        status,
+                        arrived,
+                        shiftDescription
+                ));
+
+            }
+
+            entries.sort(
+                    Comparator
+                            .comparingInt((ReportEntry entry) ->
+                                    entry.status.equals("In") ? 0 : 1)
+                            .thenComparingInt(entry ->
+                                    entry.employee.getType() == EmployeeType.FULL_TIME ? 0 : 1)
+                            .thenComparing(entry ->
+                                    entry.employee.getLastname(),
+                                    String.CASE_INSENSITIVE_ORDER)
+                            .thenComparing(entry ->
+                                    entry.employee.getFirstname(),
+                                    String.CASE_INSENSITIVE_ORDER)
+            );
+
+            for (ReportEntry entry : entries) {
+
+                Employee employee = entry.employee;
+
+                JsonObject record = new JsonObject();
+
+                if (entry.arrived != null) {
+                    record.put("arrived", entry.arrived.format(REPORT_FORMAT)
+                            .toUpperCase(Locale.US));
+                }
+
+                record.put("employeetype",
+                        employee.getType() == EmployeeType.FULL_TIME
+                                ? "Full-Time Employee" : "Temporary Employee");
+
+                record.put("firstname", employee.getFirstname());
+                record.put("badgeid", employee.getBadge().getId());
+                record.put("shift", entry.shift);
+                record.put("lastname", employee.getLastname());
+                record.put("status", entry.status);
+
+                report.add(record);
+
+            }
+
+        } catch (SQLException e) {
+
+            throw new DAOException(e.getMessage());
+
+        }
+
+        return Jsoner.serialize(report);
+
+    }
+
+    private static class ReportEntry {
+
+        private final Employee employee;
+        private final String status;
+        private final LocalDateTime arrived;
+        private final String shift;
+
+        private ReportEntry(Employee employee, String status,
+                LocalDateTime arrived, String shift) {
+
+            this.employee = employee;
+            this.status = status;
+            this.arrived = arrived;
+            this.shift = shift;
+
+        }
+
+    }
 }
