@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 
 /**
  * Represents an employee with personal information, badge,
@@ -17,58 +18,51 @@ import java.time.format.DateTimeFormatter;
 public class Employee implements Jsonable {
 
     /** The unique ID of the employee. */
-    private final int id;
+    private int id;
 
     /** The employee's first name. */
-    private final String firstname;
+    private String firstname;
 
     /** The employee's middle name. */
-    private final String middlename;
+    private String middlename;
 
     /** The employee's last name. */
-    private final String lastname;
+    private String lastname;
 
     /** The date and time the employee became active. */
-    private final LocalDateTime active;
+    private LocalDateTime active;
+    
+    private LocalDateTime inactive;
 
     /** The badge assigned to the employee. */
-    private final Badge badge;
+    private Badge badge;
 
     /** The department the employee belongs to. */
-    private final Department department;
+    private Department department;
 
     /** The shift assigned to the employee. */
-    private final Shift shift;
+    private Shift shift;
 
     /** The employee's type. */
-    private final EmployeeType type;
+    private EmployeeType type;
 
     /**
      * Creates an employee with the given information.
      *
-     * @param id the employee ID
-     * @param firstname the employee's first name
-     * @param middlename the employee's middle name
-     * @param lastname the employee's last name
-     * @param active the employee's active date and time
-     * @param badge the employee's badge
-     * @param department the employee's department
-     * @param shift the employee's shift
-     * @param type the employee's type
-     */
-    public Employee(int id, String firstname, String middlename, String lastname,
-            LocalDateTime active, Badge badge, Department department,
-            Shift shift, EmployeeType type) {
-
-        this.id = id;
-        this.firstname = firstname;
-        this.middlename = middlename;
-        this.lastname = lastname;
-        this.active = active;
-        this.badge = badge;
-        this.department = department;
-        this.shift = shift;
-        this.type = type;
+     * @param parameters a {@code HashMap} containing employee information
+     */ 
+    public Employee(HashMap<String, Object> parameters){
+        
+        this.firstname = (String) parameters.get("firstname");
+        this.middlename = (String) parameters.get("middlename");
+        this.lastname = (String) parameters.get("lastname");
+        this.active = (LocalDateTime) parameters.get("active");
+        this.inactive = (LocalDateTime) parameters.get("inactive");
+        this.badge = (Badge) parameters.get("badge");
+        this.department = (Department) parameters.get("department");
+        this.shift = (Shift) parameters.get("shift");
+        this.type = (EmployeeType) parameters.get("employeetype");
+        
     }
 
     /**
@@ -151,6 +145,50 @@ public class Employee implements Jsonable {
     public EmployeeType getType() {
         return type;
     }
+    
+    public LocalDateTime getInactive(){
+        return inactive;
+    }
+    
+    public void setId(int id){
+        this.id = id;
+    }
+    
+    public void setFirstname(String firstname){
+        this.firstname = firstname;
+    }
+    
+    public void setMiddlename(String middlename){
+        this.middlename = middlename;
+    }
+    
+    public void setLastname(String lastname){
+        this.lastname = lastname;
+    }
+    
+    public void setActive(LocalDateTime active){
+        this.active = active;
+    }
+    
+    public void setInactive(LocalDateTime inactive){
+        this.inactive = inactive;
+    }
+    
+    public void setBadge(Badge badge){
+        this.badge = badge;
+    }
+    
+    public void setDepartment(Department department){
+        this.department = department;
+    }
+    
+    public void setShift(Shift shift){
+        this.shift = shift;
+    }
+    
+    public void setEmployeetype(EmployeeType type){
+        this.type = type;
+    }
 
     /**
      * Converts this employee to JSON format.
@@ -197,7 +235,8 @@ public class Employee implements Jsonable {
         json.put("lastname", lastname);
         json.put("employeetype", type.toString());
         json.put("active", active.format(formatter));
-        json.put("inactive", null);
+        
+        json.put("inactive", (inactive != null ? inactive.format(formatter) : inactive));
 
         json.put("badge", badge);
         json.put("department", department);

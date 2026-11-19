@@ -24,7 +24,6 @@ public class BadgeDAO {
      * <p>A query to update the values of a badge in the badge database table.</p>
      */
     private static final String QUERY_UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
-
     
     /**
      * <p>Factory used to obtain the shared database connection.</p>

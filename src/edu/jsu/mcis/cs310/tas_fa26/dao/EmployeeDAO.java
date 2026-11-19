@@ -1,6 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.*;
+import java.util.HashMap;
 
 import java.sql.*;
 
@@ -22,6 +23,12 @@ public class EmployeeDAO {
      * SQL query used to find an employee by their badge ID.
      */
     private static final String QUERY_FIND_BADGE = "SELECT * FROM employee WHERE badgeid = ?";
+    
+    private static final String QUERY_CREATE = "INSERT INTO employee (badgeid, firstname, middlename, lastname, employeetypeid, departmentid, shiftid, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    
+    private static final String QUERY_UPDATE = "UPDATE employee SET badgeid = ?, firstname = ?, middlename = ?, lastname = ?, employeetypeid = ?, departmentid = ?, shiftid = ?, active = ?, inactive = ? WHERE id = ?";
+    
+    private static final String QUERY_DELETE = "DELETE FROM employee WHERE id = ?";
 
     /**
      * DAO factory used to get a database connection and related DAO objects.
@@ -69,41 +76,27 @@ public class EmployeeDAO {
                     rs = ps.getResultSet();
 
                     if (rs.next()) {
-
-                        int employeeId = rs.getInt("id");
-                        String firstname = rs.getString("firstname");
-                        String middlename = rs.getString("middlename");
-                        String lastname = rs.getString("lastname");
-                        Timestamp activeTimestamp = rs.getTimestamp("active");
-
-                        Badge badge = daoFactory.getBadgeDAO().find(
-                                rs.getString("badgeid"));
-
-                        Department department = daoFactory.getDepartmentDAO().find(
-                                rs.getInt("departmentid"));
-
-                        Shift shift = daoFactory.getShiftDAO().find(
-                                rs.getInt("shiftid"));
-
-                        EmployeeType type;
-
-                        if (rs.getInt("employeetypeid") == 1) {
-                            type = EmployeeType.FULL_TIME;
-                        } else {
-                            type = EmployeeType.PART_TIME;
-                        }
-
-                        employee = new Employee(
-                                employeeId,
-                                firstname,
-                                middlename,
-                                lastname,
-                                activeTimestamp.toLocalDateTime(),
-                                badge,
-                                department,
-                                shift,
-                                type
-                        );
+                        
+                        HashMap<String, Object> params = new HashMap();
+                        
+                        params.put("firstname", rs.getString("firstname"));
+                        params.put("middlename", rs.getString("middlename"));
+                        params.put("lastname", rs.getString("lastname"));
+                        params.put("active", rs.getTimestamp("active").toLocalDateTime());
+                        params.put("inactive", 
+                                (rs.getTimestamp("inactive") != null ? 
+                                        rs.getTimestamp("inactive").toLocalDateTime() : 
+                                        null));
+                        params.put("badge", 
+                                daoFactory.getBadgeDAO().find(rs.getString("badgeid")));
+                        params.put("department", 
+                                daoFactory.getDepartmentDAO().find(rs.getInt("departmentid")));
+                        params.put("shift", 
+                                daoFactory.getShiftDAO().find(rs.getInt("shiftid")));
+                        params.put("employeetype", EmployeeType.values()[rs.getInt("employeetypeid")]);
+                        
+                        employee = new Employee(params);
+                        employee.setId(rs.getInt("id"));
 
                     }
 
@@ -174,40 +167,26 @@ public class EmployeeDAO {
 
                     if (rs.next()) {
 
-                        int employeeId = rs.getInt("id");
-                        String firstname = rs.getString("firstname");
-                        String middlename = rs.getString("middlename");
-                        String lastname = rs.getString("lastname");
-                        Timestamp activeTimestamp = rs.getTimestamp("active");
-
-                        Badge employeeBadge = daoFactory.getBadgeDAO().find(
-                                rs.getString("badgeid"));
-
-                        Department department = daoFactory.getDepartmentDAO().find(
-                                rs.getInt("departmentid"));
-
-                        Shift shift = daoFactory.getShiftDAO().find(
-                                rs.getInt("shiftid"));
-
-                        EmployeeType type;
-
-                        if (rs.getInt("employeetypeid") == 1) {
-                            type = EmployeeType.FULL_TIME;
-                        } else {
-                            type = EmployeeType.PART_TIME;
-                        }
-
-                        employee = new Employee(
-                                employeeId,
-                                firstname,
-                                middlename,
-                                lastname,
-                                activeTimestamp.toLocalDateTime(),
-                                employeeBadge,
-                                department,
-                                shift,
-                                type
-                        );
+                        HashMap<String, Object> params = new HashMap();
+                        
+                        params.put("firstname", rs.getString("firstname"));
+                        params.put("middlename", rs.getString("middlename"));
+                        params.put("lastname", rs.getString("lastname"));
+                        params.put("active", rs.getTimestamp("active").toLocalDateTime());
+                        params.put("inactive", 
+                                (rs.getTimestamp("inactive") != null ? 
+                                        rs.getTimestamp("inactive").toLocalDateTime() : 
+                                        null));
+                        params.put("badge", 
+                                daoFactory.getBadgeDAO().find(rs.getString("badgeid")));
+                        params.put("department", 
+                                daoFactory.getDepartmentDAO().find(rs.getInt("departmentid")));
+                        params.put("shift", 
+                                daoFactory.getShiftDAO().find(rs.getInt("shiftid")));
+                        params.put("employeetype", EmployeeType.values()[rs.getInt("employeetypeid")]);
+                        
+                        employee = new Employee(params);
+                        employee.setId(rs.getInt("id"));
 
                     }
 
@@ -241,6 +220,160 @@ public class EmployeeDAO {
 
         return employee;
 
+    }
+    
+    public Integer create(Employee employee){
+        
+        Integer result = null;
+        
+        PreparedStatement ps = null;
+        
+        try{
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if(conn.isValid(0)){
+                
+                ps = conn.prepareStatement(QUERY_CREATE, Statement.NO_GENERATED_KEYS);
+                
+                ps.setString(1, employee.getBadge().getId());
+                ps.setString(2, employee.getFirstname());
+                ps.setString(3, employee.getMiddlename());
+                ps.setString(4, employee.getLastname());
+                ps.setInt(5, employee.getType().ordinal());
+                ps.setInt(6, employee.getDepartment().getId());
+                ps.setInt(7, employee.getShift().getId());
+                ps.setString(8, employee.getActive().toString());
+                
+                int updateCount = ps.executeUpdate();
+                
+                if(updateCount > 0){
+                    
+                    result = find(employee.getBadge()).getId();
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e){
+            
+            e.printStackTrace();
+            
+        } finally {
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+        }
+        
+        return result;
+        
+    }
+    
+    public boolean update(Employee employee){
+        
+        boolean result = false;
+        
+        PreparedStatement ps = null;
+        
+        try{
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if(conn.isValid(0)){
+                
+                ps = conn.prepareStatement(QUERY_UPDATE);
+                
+                ps.setString(1, employee.getBadge().getId());
+                ps.setString(2, employee.getFirstname());
+                ps.setString(3, employee.getMiddlename());
+                ps.setString(4, employee.getLastname());
+                ps.setInt(5, employee.getType().ordinal());
+                ps.setInt(6, employee.getDepartment().getId());
+                ps.setInt(7, employee.getShift().getId());
+                ps.setString(8, employee.getActive().toString());
+                ps.setString(9, employee.getInactive().toString());
+                ps.setInt(10, employee.getId());
+                
+                int updateCount = ps.executeUpdate();
+                
+                if(updateCount > 0){
+
+                    result = true;
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e){
+            
+            e.printStackTrace();
+            
+        } finally {
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+        }
+        
+        return result;
+        
+    }
+    
+    public boolean delete(int id){
+        
+        boolean result = false;
+        
+        PreparedStatement ps = null;
+        
+        try{
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if(conn.isValid(0)){
+                
+                ps = conn.prepareStatement(QUERY_DELETE);
+                
+                ps.setInt(1, id);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if(updateCount > 0){
+                    
+                    result = true;
+                    
+                }
+                
+            }
+            
+        } catch (SQLException e){
+            
+            e.printStackTrace();
+            
+        } finally {
+
+            if (ps != null) {
+                try {
+                    ps.close();
+                } catch (SQLException e) {
+                    throw new DAOException(e.getMessage());
+                }
+            }
+
+        }
+        
+        return result;
+        
     }
 
 }

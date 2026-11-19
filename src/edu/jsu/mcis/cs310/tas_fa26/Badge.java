@@ -8,7 +8,7 @@ import com.github.cliftonlabs.json_simple.Jsoner;
 
 public class Badge implements Jsonable {
 
-    private final String id, description;
+    private String id, description;
     
     public Badge(String description) {
 
@@ -32,6 +32,14 @@ public class Badge implements Jsonable {
 
     public String getDescription() {
         return description;
+    }
+    
+    public void setId(String id) {
+        this.id = id;
+    }
+    
+    public void setDescription(String description){
+        this.description = description;
     }
 
     @Override

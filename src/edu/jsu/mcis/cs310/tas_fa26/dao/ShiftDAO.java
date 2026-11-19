@@ -60,6 +60,10 @@ public class ShiftDAO {
             + "WHEN o.badgeid IS NULL THEN 3 "
             + "ELSE 4 END, "
             + "o.`start`, o.id";
+    
+    private static final String QUERY_GET_OVERRIDES = "SELECT * from scheduleoverride";
+    
+    
 
     /** Factory used to obtain the shared database connection. */
     private final DAOFactory daoFactory;
@@ -169,7 +173,7 @@ public class ShiftDAO {
      */
     public Shift find(Badge badge, LocalDate date) {
 
-        if (date == null) {
+        /*if (date == null) {
             throw new IllegalArgumentException(
                     "Date must not be null"
             );
@@ -222,6 +226,70 @@ public class ShiftDAO {
         }
 
         return shift;
+        */
+        
+        if (date == null) {
+            throw new IllegalArgumentException(
+                    "Date must not be null"
+            );
+        }
+        
+        Shift shift = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        if(find(badge) != null){
+            
+            shift = find(badge);
+            
+            try{
+            
+                Connection conn = daoFactory.getConnection();
+
+                if(conn.isValid(0)){
+
+                    ps = conn.prepareStatement(QUERY_GET_OVERRIDES);
+                    
+                    boolean hasResults = ps.execute();
+                    
+                    if(hasResults){
+                        
+                        rs = ps.getResultSet();
+                        
+                        
+                        
+                    }
+
+                }
+            
+            } catch(SQLException e){
+                
+                e.printStackTrace();
+                
+            } finally{
+                
+                if(ps != null){
+                    try{
+                        ps.close();
+                    }catch(SQLException e){
+                        e.printStackTrace();
+                    }
+                }
+                
+                if(rs != null){
+                    try{
+                        rs.close();
+                    }catch(SQLException e){
+                        e.printStackTrace();
+                    }
+                }
+                
+            }
+            
+        }
+        
+        return shift;
+        
     }
 
     /**
