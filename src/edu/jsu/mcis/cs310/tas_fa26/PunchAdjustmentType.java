@@ -2,24 +2,71 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import com.github.cliftonlabs.json_simple.*;
 
+/**
+ * An enumeration representing punch adjustment types.
+ * @author aogle
+ */
 public enum PunchAdjustmentType implements JsonKey {
 
+    /**
+     * Represents no significant adjustment.
+     */
     NONE("None"),
+    
+    /**
+     * Represents an adjustment to the start of a shift.
+     */
     SHIFT_START("Shift Start"),
+    
+    /**
+     * Represents an adjustment to the end of a shift.
+     */
     SHIFT_STOP("Shift Stop"),
+    
+    /**
+     * Represents a shift dock.
+     */
     SHIFT_DOCK("Shift Dock"),
+    
+    /**
+     * Represents an adjustment to the start of lunch.
+     */
     LUNCH_START("Lunch Start"),
+    
+    /**
+     * Represents an adjustment to the end of lunch.
+     */
     LUNCH_STOP("Lunch Stop"),
+    
+    /**
+     * Represents an adjustment to the rounding interval.
+     */
     INTERVAL_ROUND("Interval Round");
 
+    /**
+     * The description of the adjustment.
+     */
     private final String description;
     
+    /**
+     * A list of all {@code PunchAdjustmentType} values.
+     */
     private static final PunchAdjustmentType[] VALUES = values();
 
+    /**
+     * Creates a punch adjustment type enumeration with a supplied description.
+     * 
+     * @param d the description of the punch adjustment type
+     */
     private PunchAdjustmentType(String d) {
         description = d;
     }
 
+    /**
+     * Returns a {@code String} representation of the punch adjustment type.
+     * 
+     * @return the description of the punch adjustment type.
+     */
     @Override
     public String toString() {
         return description;

@@ -2,16 +2,58 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import java.sql.*;
 
+/**
+ * Represents a central hub for DAO classes.
+ * 
+ * @author Jay Snellen
+ * @author Arun Kumar Yadav
+ * @author Vehbi Bera Papuccu
+ * @author Resh Vallukattil
+ * @author Ahmad Ogletree
+ * @author Omer Avci
+ */
 public final class DAOFactory {
 
+    /**
+     * The suffix for accessing the URL in dao.properties.
+     */
     private static final String PROPERTY_URL = "url";
+    
+    /**
+     * The suffix for accessing the username in dao.properties.
+     */
     private static final String PROPERTY_USERNAME = "username";
+    
+    /**
+     * The suffix for accessing the password in dao.properties.
+     */
     private static final String PROPERTY_PASSWORD = "password";
 
-    private final String url, username, password;
+    /**
+     * The URL of the database.
+     */
+    private final String url;
     
+    /**
+     * The username of the database.
+     */
+    private final String username;
+    
+    /**
+     * The password of the database.
+     */
+    private final String password;
+    
+    /**
+     * The database connection.
+     */
     private Connection conn = null;
 
+    /**
+     * Creates a DAOFactory with a provided prefix for accessing properties.
+     * 
+     * @param prefix the prefix for dao.properties
+     */
     public DAOFactory(String prefix) {
 
         DAOProperties properties = new DAOProperties(prefix);
@@ -28,16 +70,26 @@ public final class DAOFactory {
 
     }
 
+    /**
+     * Returns the {@code DAOFactory} connection.
+     * 
+     * @return the DAOFactory connection
+     */
     Connection getConnection() {
         return conn;
     }
 
+    /**
+     * Returns a {@code BadgeDAO} for accessing badge records.
+     * 
+     * @return an instance of BadgeDAO
+     */
     public BadgeDAO getBadgeDAO() {
         return new BadgeDAO(this);
     }
 
     /**
-     * Returns a DepartmentDAO for accessing department records.
+     * Returns a {@code DepartmentDAO} for accessing department records.
      *
      * @return a DepartmentDAO instance
      * @author Vehbi Bera Papuccu
@@ -47,7 +99,7 @@ public final class DAOFactory {
     }
     
     /**
-     * Returns an EmployeeDAO for accessing employee records.
+     * Returns an {@code EmployeeDAO} for accessing employee records.
      *
      * @return an EmployeeDAO instance
      */
@@ -55,12 +107,17 @@ public final class DAOFactory {
         return new EmployeeDAO(this);
     }
     
-     public ShiftDAO getShiftDAO() {
+    /**
+     * Returns a {@code ShiftDAO} for accessing shifts and pay periods.
+     * 
+     * @return a ShiftDAO instance
+     */
+    public ShiftDAO getShiftDAO() {
         return new ShiftDAO(this);
     }
      
-     /**
-    * <p>Creates and returns a PunchDAO associated with this factory.</p>
+    /**
+    * Creates and returns a {@code PunchDAO} associated with this factory.
     *
     * @return a new PunchDAO
     */
@@ -69,7 +126,7 @@ public final class DAOFactory {
     }
     
     /**
-     * <p>Creates and returns an AbsenteeismDAO associated with this factory.</p>
+     * Creates and returns an {@code AbsenteeismDAO} associated with this factory.
      *
      * @return a new AbsenteeismDAO
      */
@@ -78,7 +135,7 @@ public final class DAOFactory {
     }
     
     /**
-     * <p>Creates and returns a {@code ReportDAO} associated with this factory.</p>
+     * Creates and returns a {@code ReportDAO} associated with this factory.
      * 
      * @return a new {@code ReportDAO}
      */

@@ -2,18 +2,48 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import com.github.cliftonlabs.json_simple.*;
 
+/**
+ * An enumeration representing employee types.
+ * 
+ * @author Jay Snellen
+ * @author Ahmad Ogletree
+ */
 public enum EmployeeType implements JsonKey {
 
+    /**
+     * Represents a Temporary or Part-Time employee
+     */
     PART_TIME("Temporary / Part-Time"),
+    
+    /**
+     * Represents a Full-Time employee
+     */
     FULL_TIME("Full-Time");
+    
+    /**
+     * The description of the employee type
+     */
     private final String description;
     
+    /**
+     * A list of all {@code EmployeeType} values
+     */
     private static final EmployeeType[] VALUES = values();
 
+    /**
+     * Creates an employee type enumeration with a supplied description.
+     * 
+     * @param d the description of the employee type
+     */
     private EmployeeType(String d) {
         description = d;
     }
 
+    /**
+     * Returns a {@code String} representation of the employee type.
+     * 
+     * @return the description of the employee type
+     */
     @Override
     public String toString() {
         return description;

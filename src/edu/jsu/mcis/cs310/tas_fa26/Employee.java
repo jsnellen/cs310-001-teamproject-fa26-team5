@@ -14,6 +14,7 @@ import java.util.HashMap;
  * department, shift, and employee type.
  *
  * @author Omer Avci
+ * @author Ahmad Ogletree
  */
 public class Employee implements Jsonable {
 
@@ -146,46 +147,101 @@ public class Employee implements Jsonable {
         return type;
     }
     
+    /**
+     * Gets the employee's inactive Date and Time
+     * 
+     * @return the employee's inactive date and time
+     */
     public LocalDateTime getInactive(){
         return inactive;
     }
     
+    /**
+     * Sets the employee {@code id} field to a new value
+     * 
+     * @param id the new value for employee id
+     */
     public void setId(int id){
         this.id = id;
     }
     
+    /**
+     * Sets the employee {@code firstname} field to a new value 
+     * 
+     * @param firstname the new value for the employee's first name
+     */
     public void setFirstname(String firstname){
         this.firstname = firstname;
     }
     
+    /**
+     * Set's the employee {@code middlename} field to a new value
+     * 
+     * @param middlename the new value for the employee's middle name
+     */
     public void setMiddlename(String middlename){
         this.middlename = middlename;
     }
     
+    /**
+     * Set's the employee {@code lastname} field to a new value
+     * 
+     * @param lastname the new value for the employee's last name
+     */
     public void setLastname(String lastname){
         this.lastname = lastname;
     }
     
+    /**
+     * Set's the employee {@code active} field to a new value
+     * 
+     * @param active the new value for the employee's active Date and Time
+     */
     public void setActive(LocalDateTime active){
         this.active = active;
     }
     
+    /**
+     * Set's the employee {@code inactive} field to a new value
+     * 
+     * @param inactive the new value for the employee's inactive Date and Time
+     */
     public void setInactive(LocalDateTime inactive){
         this.inactive = inactive;
     }
     
+    /**
+     * Set's the employee {@code Badge} field to a new value
+     * 
+     * @param badge the new value for the employee's {@code Badge}
+     */
     public void setBadge(Badge badge){
         this.badge = badge;
     }
     
+    /**
+     * Set's the employee {@code Department} field to a new value
+     * 
+     * @param department the new value for the employee's department {@code Department}
+     */
     public void setDepartment(Department department){
         this.department = department;
     }
     
+    /**
+     * Set's the employee {@code Shift} field to a new value
+     * 
+     * @param shift the new value for the employee's {@code Shift}
+     */
     public void setShift(Shift shift){
         this.shift = shift;
     }
     
+    /**
+     * Set's the employee {@code EmployeeType} field to a new value
+     * 
+     * @param type the new value for the employee's {@code EmployeeType}
+     */
     public void setEmployeetype(EmployeeType type){
         this.type = type;
     }

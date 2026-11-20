@@ -70,7 +70,6 @@ public class Department implements Jsonable {
      *
      * @return a formatted string containing the department information
      */
-    
     @Override
     public String toString() {
 
@@ -84,6 +83,10 @@ public class Department implements Jsonable {
 
     }
 
+    /**
+     * Obtains a JSON object from the department data to be serialized.
+     * @return the punch formatted to a JSON object
+     */
     private JsonObject toJsonObject() {
         JsonObject json = new JsonObject();
         
@@ -93,12 +96,21 @@ public class Department implements Jsonable {
         return json;
     }
     
+    /**
+     * Converts the department to a serialized JSON string
+     * @return the punch as a serialized JSON string
+     */
     @Override
     public String toJson() {
         final JsonObject json = toJsonObject();
         return Jsoner.serialize(json);
     }
     
+    /**
+     * Writes the department formatted to a JSON object to the specified writer.
+     * @param writable the writer receiving the JSON data
+     * @throws IOException if the JSON cannot be written
+     */
     @Override
     public void toJson(final Writer writable) throws IOException {
         final JsonObject json = toJsonObject();

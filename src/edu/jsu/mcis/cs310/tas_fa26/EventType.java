@@ -2,20 +2,53 @@ package edu.jsu.mcis.cs310.tas_fa26;
 
 import com.github.cliftonlabs.json_simple.*;
 
+/**
+ * An enumeration representing event types.
+ * 
+ * @author Jay Snellen
+ * @author Ahmad Ogletree
+ */
 public enum EventType implements JsonKey {
 
+    /**
+     * Represents clocking out.
+     */
     CLOCK_OUT("CLOCK OUT"),
+    
+    /**
+     * Represents clocking in.
+     */
     CLOCK_IN("CLOCK IN"),
+    
+    /**
+     * Represents a time out event.
+     */
     TIME_OUT("TIME OUT");
 
+    /**
+     * The description of the event.
+     */
     private final String description;
     
+    /**
+     * A list of all {@code EventType} values.
+     */
     private static final EventType[] VALUES = values();
 
+    /**
+     * Creates an event type enumeration with a supplied description.
+     * 
+     * @param d the description of the event type
+     */
     private EventType(String d) {
         description = d;
     }
 
+    /**
+     * Returns a {@code String} representation of the event type.
+     * 
+     * @return the description of the event type
+     */
     @Override
     public String toString() {
         return description;

@@ -8,7 +8,7 @@ import java.io.*;
 import com.github.cliftonlabs.json_simple.*;
 
 /**
- * <p>Represents a punch event entered by an employee.</p>
+ * Represents a punch event entered by an employee.
  *
  * @author Resh Vallukattil
  * @author Ahmad Ogletree
@@ -57,7 +57,7 @@ public class Punch implements Jsonable {
             );
 
     /**
-     * <p>Creates a new punch that has not yet been stored in the database.</p>
+     * Creates a new punch that has not yet been stored in the database.
      *
      * @param terminalid the terminal ID where the punch was entered
      * @param badge the employee badge associated with the punch
@@ -74,7 +74,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Creates a punch representing an existing database record.</p>
+     * Creates a punch representing an existing database record.
      *
      * @param id the database ID of the punch
      * @param terminalid the terminal ID where the punch was entered
@@ -99,7 +99,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the database ID of this punch.</p>
+     * Returns the database ID of this punch.
      *
      * @return the punch ID
      */
@@ -108,7 +108,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the terminal ID associated with this punch.</p>
+     * Returns the terminal ID associated with this punch.
      *
      * @return the terminal ID
      */
@@ -117,7 +117,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the employee badge associated with this punch.</p>
+     * Returns the employee badge associated with this punch.
      *
      * @return the employee badge
      */
@@ -126,7 +126,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the original timestamp of this punch.</p>
+     * Returns the original timestamp of this punch.
      *
      * @return the original timestamp
      */
@@ -135,7 +135,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the adjusted timestamp of this punch.</p>
+     * Returns the adjusted timestamp of this punch.
      *
      * @return the adjusted timestamp
      */
@@ -144,7 +144,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the type of this punch.</p>
+     * Returns the type of this punch.
      *
      * @return the punch event type
      */
@@ -153,7 +153,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the adjustment type applied to this punch.</p>
+     * Returns the adjustment type applied to this punch.
      *
      * @return the punch adjustment type
      */
@@ -162,7 +162,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Adjusts the timestamp of the punch according to the rule set of the provided shift.</p>
+     * Adjusts the timestamp of the punch according to the rule set of the provided shift.
      * @param s the shift whose rule set the punch needs to be adjusted to
      */
     public void adjust(Shift s) {
@@ -315,7 +315,7 @@ public class Punch implements Jsonable {
 
 
     /**
-     * <p>Returns a formatted representation of the original punch.</p>
+     * Returns a formatted representation of the original punch.
      *
      * @return the formatted original punch
      */
@@ -330,7 +330,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns a formatted representation of the adjusted punch.</p>
+     * Returns a formatted representation of the adjusted punch.
      * @return a message containing the information of the punch adjusted by the {@link #adjust(Shift) adjust()} method
      */
     public String printAdjusted() {
@@ -351,7 +351,7 @@ public class Punch implements Jsonable {
     }
 
     /**
-     * <p>Returns the original formatted representation of this punch.</p>
+     * Returns the original formatted representation of this punch.
      *
      * @return the formatted punch
      */
@@ -372,7 +372,7 @@ public class Punch implements Jsonable {
     }
     
     /**
-     * <p>Writes the punch formatted to a JSON object to the specified writer.</p>
+     * Writes the punch formatted to a JSON object to the specified writer.
      * @param writable the writer receiving the JSON data
      * @throws IOException if the JSON cannot be written
      */
@@ -383,7 +383,7 @@ public class Punch implements Jsonable {
     }
     
     /**
-     * <p>Obtains a JSON object from the punch data to be serialized.</p>
+     * Obtains a JSON object from the punch data to be serialized.
      * @return the punch formatted to a JSON object
      */
     private JsonObject toJsonObject() {

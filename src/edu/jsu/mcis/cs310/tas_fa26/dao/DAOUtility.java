@@ -26,6 +26,7 @@ import java.util.Map;
  * and encoding punch records and pay-period totals as JSON.
  *
  * @author Arun Kamar Yadav (pay-period JSON encoding contribution)
+ * @author Ahmad Ogletree
  */
 public final class DAOUtility {
     

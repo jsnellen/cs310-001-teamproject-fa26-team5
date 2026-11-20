@@ -3,33 +3,45 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import java.sql.*;
 
+/**
+ * Provides database access for badge records.
+ * 
+ * @author Jay Snellen
+ * @author Ahmad Ogletree
+ * @author Vehbi Bera Papuccu
+ */
 public class BadgeDAO {
 
     /**
-     * <p>A query to find a badge matching a given id from the badge database table.</p>
+     * A query to find a badge matching a given id from the badge database table.
      */
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
     
     /**
-     * <p>A query to insert a badge into the badge database table.</p>
+     * A query to insert a badge into the badge database table.
      */
     private static final String QUERY_CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
     
     /**
-     * <p>A query to remove a badge matching a given id from the badge database table.</p>
+     * A query to remove a badge matching a given id from the badge database table.
      */
     private static final String QUERY_DELETE = "DELETE FROM badge WHERE id = ?";
     
     /**
-     * <p>A query to update the values of a badge in the badge database table.</p>
+     * A query to update the values of a badge in the badge database table.
      */
     private static final String QUERY_UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
     
     /**
-     * <p>Factory used to obtain the shared database connection.</p>
+     * Factory used to obtain the shared database connection.
      */
     private final DAOFactory daoFactory;
 
+    /**
+     * Creates a BadgeDAO using the specified DAO factory.
+     *
+     * @param daoFactory the DAO factory providing the database connection
+     */
     BadgeDAO(DAOFactory daoFactory) {
 
         this.daoFactory = daoFactory;
@@ -37,7 +49,7 @@ public class BadgeDAO {
     }
 
     /**
-     * <p>Retrieves a badge matching the supplied id from the database.</p>
+     * Retrieves a badge matching the supplied id from the database.
      * @param id the id of the badge to be retrieved
      * @return the badge matching the given id
      */
@@ -102,7 +114,7 @@ public class BadgeDAO {
     }
     
     /**
-     * <p>Inserts a new badge into the database.</p>
+     * Inserts a new badge into the database.
      * @param b the badge to be inserted
      * @return a {@code boolean} indicating if the insertion was successful
      */
@@ -149,7 +161,7 @@ public class BadgeDAO {
     }
     
     /**
-     * <p>Removes a badge matching the supplied id from the database.</p>
+     * Removes a badge matching the supplied id from the database.
      * @param id the id of the badge to be removed
      * @return a {@code boolean} indicating if the removal was successful
      */

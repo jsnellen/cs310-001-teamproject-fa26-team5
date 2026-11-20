@@ -280,9 +280,13 @@ public class PunchDAO {
      * Retrieves punches from begin through end, including both dates.
      * Also includes the first punch on the following day if it is
      * a clock-out or time-out punch.
+     * 
+     * @param badge the badge of interest
+     * @param begin the beginning date
+     * @param end the ending date
+     * @return a list of punches within the interval of dates
      */
-    public ArrayList<Punch> list(
-            Badge badge, LocalDate begin, LocalDate end) {
+    public ArrayList<Punch> list(Badge badge, LocalDate begin, LocalDate end) {
 
         if (badge == null || begin == null || end == null) {
             throw new IllegalArgumentException(
@@ -373,6 +377,12 @@ public class PunchDAO {
         return punches;
     }
 
+    /**
+     * Inserts a new punch into the database.
+     * 
+     * @param punch the punch to be inserted
+     * @return the id of the inserted punch
+     */
     public int create(Punch punch) {
 
         if (punch == null

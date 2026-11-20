@@ -10,6 +10,7 @@ import java.sql.*;
  * Allows employees to be found by their ID or badge.
  *
  * @author Vehbi Bera Papuccu
+ * @author Ahmad Ogletree
  */
 
 public class EmployeeDAO {
@@ -24,10 +25,19 @@ public class EmployeeDAO {
      */
     private static final String QUERY_FIND_BADGE = "SELECT * FROM employee WHERE badgeid = ?";
     
+    /**
+     * SQL query used to insert a new employee into the database.
+     */
     private static final String QUERY_CREATE = "INSERT INTO employee (badgeid, firstname, middlename, lastname, employeetypeid, departmentid, shiftid, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     
+    /**
+     * SQL query used to update a row in the employee database table.
+     */
     private static final String QUERY_UPDATE = "UPDATE employee SET badgeid = ?, firstname = ?, middlename = ?, lastname = ?, employeetypeid = ?, departmentid = ?, shiftid = ?, active = ?, inactive = ? WHERE id = ?";
     
+    /**
+     * SQL query used to delete a row from the employee database table.
+     */
     private static final String QUERY_DELETE = "DELETE FROM employee WHERE id = ?";
 
     /**
@@ -222,6 +232,12 @@ public class EmployeeDAO {
 
     }
     
+    /**
+     * Inserts a new employee into the database.
+     * 
+     * @param employee the employee to be added to the database
+     * @return the id of the inserted employee
+     */
     public Integer create(Employee employee){
         
         Integer result = null;
@@ -275,6 +291,12 @@ public class EmployeeDAO {
         
     }
     
+    /**
+     * Updates the field values of an employee in the database.
+     * 
+     * @param employee the employee to be updated
+     * @return a {@code boolean} indicating if the update was successful
+     */
     public boolean update(Employee employee){
         
         boolean result = false;
@@ -330,6 +352,12 @@ public class EmployeeDAO {
         
     }
     
+    /**
+     * Removes an employee from the database
+     * 
+     * @param id the id of the employee to be removed
+     * @return a {@code boolean} indicating if the deletion was successful
+     */
     public boolean delete(int id){
         
         boolean result = false;
