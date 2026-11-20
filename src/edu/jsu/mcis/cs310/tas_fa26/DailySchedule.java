@@ -19,28 +19,28 @@ import java.util.HashMap;
 public class DailySchedule implements Jsonable {
 
     /** The scheduled starting time of the shift. */
-    private final LocalTime shiftstart;
+    private LocalTime shiftstart;
 
     /** The scheduled ending time of the shift. */
-    private final LocalTime shiftstop;
+    private LocalTime shiftstop;
 
     /** The scheduled starting time of the lunch break. */
-    private final LocalTime lunchstart;
+    private LocalTime lunchstart;
 
     /** The scheduled ending time of the lunch break. */
-    private final LocalTime lunchstop;
+    private LocalTime lunchstop;
 
     /** The interval, in minutes, used for punch rounding. */
-    private final Integer roundinterval;
+    private Integer roundinterval;
 
     /** The allowed grace period, in minutes, at shift boundaries. */
-    private final Integer graceperiod;
+    private Integer graceperiod;
 
     /** The dock penalty, in minutes, applied outside the grace period. */
-    private final Integer dockpenalty;
+    private Integer dockpenalty;
 
     /** The daily work threshold, in minutes, above which lunch may be deducted. */
-    private final Integer lunchthreshold;
+    private Integer lunchthreshold;
 
     /** Formats JSON time values using the 24-hour HH:mm:ss format. */
     private static final DateTimeFormatter JSON_TIME_FORMAT =
@@ -138,6 +138,77 @@ public class DailySchedule implements Jsonable {
      */
     public Integer getLunchThreshold() {
         return lunchthreshold;
+    }
+    
+    /**
+     * Sets the {@code shiftstart} field to a new value.
+     * 
+     * @param shiftstart the new value for the start of the shift
+     */
+    public void setShiftStart(LocalTime shiftstart){
+        this.shiftstart = shiftstart;
+    }
+    
+    /**
+     * Sets the {@code shiftstop} field to a new value
+     * 
+     * @param shiftstop the new value for the end of the shift
+     */
+    public void setShiftStop(LocalTime shiftstop){
+        this.shiftstop = shiftstop;
+    }
+    
+    /**
+     * Sets the {@code lunchstart} field to a new value
+     * 
+     * @param lunchstart the new value for the start of lunch
+     */
+    public void setLunchStart(LocalTime lunchstart){
+        this.lunchstart = lunchstart;
+    }
+    
+    /**
+     * Sets the {@code lunchstop} field to a new value
+     * 
+     * @param lunchstop the new value for the end of lunch
+     */
+    public void setLunchStop(LocalTime lunchstop){
+        this.lunchstop = lunchstop;
+    }
+    
+    /**
+     * Sets the {@code roundinterval} field to a new value
+     * 
+     * @param roundinterval the new value for the rounding interval
+     */
+    public void setRoundInterval(Integer roundinterval){
+        this.roundinterval = roundinterval;
+    }
+    
+    /**
+     * Sets the {@code graceperiod} field to a new value
+     * @param graceperiod the new value for the grace period
+     */
+    public void setGracePeriod(Integer graceperiod){
+        this.graceperiod = graceperiod;
+    }
+    
+    /**
+     * Sets the {@code dockpenalty} field to a new value
+     * 
+     * @param dockpenalty the new value for the dock penalty
+     */
+    public void setDockPenalty(Integer dockpenalty){
+        this.dockpenalty = dockpenalty;
+    }
+    
+    /**
+     * Sets the {@code lunchthreshold} field to a new value
+     * 
+     * @param lunchthreshold the new value for the lunch threshold
+     */
+    public void setLunchThreshold(Integer lunchthreshold){
+        this.lunchthreshold = lunchthreshold;
     }
 
     /**

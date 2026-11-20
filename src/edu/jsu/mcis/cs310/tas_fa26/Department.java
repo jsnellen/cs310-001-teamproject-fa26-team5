@@ -16,12 +16,12 @@ public class Department implements Jsonable {
     /**
      * Description and terminal ID of the department.
      */
-    private final String description, terminalid;
+    private String description, terminalid;
     
     /**
      * ID of the department.
      */
-    private final int id;
+    private Integer id;
     
     
     /**
@@ -31,7 +31,7 @@ public class Department implements Jsonable {
      * @param description the description of the department
      * @param terminalid the terminal ID associated with the department
      */
-    public Department(int id, String description, String terminalid) {
+    public Department(Integer id, String description, String terminalid) {
         this.id = id;
         this.description = description;
         this.terminalid = terminalid;
@@ -62,6 +62,32 @@ public class Department implements Jsonable {
      */
     public String getTerminalid() {
         return terminalid;
+    }
+    
+    /**
+     * Sets the {@code id} field to a new value.
+     * @param id the new value for the department id
+     */
+    public void setId(Integer id){
+        this.id = id;
+    }
+    
+    /**
+     * Sets the {@code description} field to a new value
+     * 
+     * @param description the new value for the description
+     */
+    public void setDescription(String description){
+        this.description = description;
+    }
+    
+    /**
+     * Sets the {@code terminalid} field to a new value
+     * 
+     * @param terminalid the new value for the terminal id
+     */
+    public void setTerminalid(String terminalid){
+        this.terminalid = terminalid;
     }
     
     /**

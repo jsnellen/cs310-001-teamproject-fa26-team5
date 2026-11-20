@@ -160,6 +160,68 @@ public class Punch implements Jsonable {
     public PunchAdjustmentType getAdjustmenttype() {
         return adjustmenttype;
     }
+    
+    /**
+     * Sets the {@code id} field to a new value
+     * 
+     * @param id the new value for the punch id
+     */
+    public void setId(Integer id){
+        this.id = id;
+    }
+    
+    /**
+     * Sets the {@code terminalid} field to a new value
+     * 
+     * @param terminalid the new value for the terminal id
+     */
+    public void setTerminalid(Integer terminalid){
+        this.terminalid = terminalid;
+    }
+    
+    /**
+     * Sets the {@code badge} field to a new value
+     * 
+     * @param badge the new value for the badge
+     */
+    public void setBadge(Badge badge){
+        this.badge = badge;
+    }
+    
+    /**
+     * Sets the {@code originaltimestamp} field to a new value
+     * @param originaltimestamp the new value for the original timestamp
+     */
+    public void setOriginalTimestamp(LocalDateTime originaltimestamp){
+        this.originaltimestamp = originaltimestamp;
+    }
+    
+    /**
+     * Sets the {@code adjustedtimestamp} field to a new value
+     * 
+     * @param adjustedtimestamp the new value for the adjusted timestamp
+     */
+    public void setAdjustedTimestamp(LocalDateTime adjustedtimestamp){
+        this.adjustedtimestamp = adjustedtimestamp;
+    }
+    
+    /**
+     * Sets the {@code punchtype} field to a new value
+     * 
+     * @param punchtype the new value for the punch type
+     */
+    public void setPunchType(EventType punchtype){
+        this.punchtype = punchtype;
+    }
+    
+    /**
+     * Sets the {@code punchadjustmenttype} field to a new value
+     * 
+     * @param adjustmenttype the new value for the punch adjustment type
+     */
+    public void setPunchAdjustmentType(PunchAdjustmentType adjustmenttype){
+        this.adjustmenttype = adjustmenttype;
+    }
 
     /**
      * Adjusts the timestamp of the punch according to the rule set of the provided shift.

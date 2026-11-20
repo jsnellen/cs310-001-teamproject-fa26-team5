@@ -22,17 +22,17 @@ public class Absenteeism implements Jsonable {
     /**
      * The employee associated with this absenteeism record.
      */
-    private final Employee employee;
+    private Employee employee;
 
     /**
      * The Sunday representing the beginning of the pay period.
      */
-    private final LocalDate payperiod;
+    private LocalDate payperiod;
 
     /**
      * The employee's absenteeism percentage for the pay period.
      */
-    private final BigDecimal percentage;
+    private BigDecimal percentage;
 
     /**
      * <p>Creates an absenteeism record for the specified employee and
@@ -79,6 +79,33 @@ public class Absenteeism implements Jsonable {
      */
     public BigDecimal getPercentage() {
         return percentage;
+    }
+    
+    /**
+     * Set's the {@code employee} field to a new value
+     * 
+     * @param employee the new value for the employee
+     */
+    public void setEmployee(Employee employee){
+        this.employee = employee;
+    }
+    
+    /**
+     * Set's the {@code payperiod} field to a new value
+     * 
+     * @param payperiod the new value for the pay period
+     */
+    public void setPayPeriod(LocalDate payperiod){
+        this.payperiod = payperiod;
+    }
+    
+    /**
+     * Set's the {@code percentage} field to a new value
+     * 
+     * @param percentage the new value for the percentage
+     */
+    public void setPercentage(BigDecimal percentage){
+        this.percentage = percentage;
     }
 
     /**

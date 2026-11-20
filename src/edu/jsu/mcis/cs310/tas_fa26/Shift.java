@@ -21,26 +21,26 @@ import java.util.HashMap;
 public class Shift implements Jsonable {
 
     /** The unique ID of the shift. */
-    private final Integer id;
+    private Integer id;
 
     /** The descriptive name of the shift. */
-    private final String description;
+    private String description;
 
-    /** The default schedule ruleset. */
-    private final DailySchedule defaultschedule;
+    /** The default schedule rule set. */
+    private DailySchedule defaultschedule;
 
     /** The default shift duration in minutes, including lunch. */
-    private final Integer shiftduration;
+    private Integer shiftduration;
 
     /** The default lunch break duration in minutes. */
-    private final Integer lunchduration;
+    private Integer lunchduration;
 
+    /** Daily schedules indexed by numeric day-of-week strings. */
+    private final HashMap<String, DailySchedule> dailyschedules;
+    
     /** Formats scheduled times using the 24-hour HH:mm format. */
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
-
-    /** Daily schedules indexed by numeric day-of-week strings. */
-    private HashMap<String, DailySchedule> dailyschedules;
 
     /**
      * Creates a shift with a default daily schedule.
@@ -227,6 +227,51 @@ public class Shift implements Jsonable {
     public DailySchedule getDailySchedule(DayOfWeek day) {
         return dailyschedules.get(String.valueOf(day.getValue()));
     }
+    
+    /**
+     * Sets the {@code id} field to a new value
+     * 
+     * @param id the new value for the shift id
+     */
+    public void setId(Integer id){
+        this.id = id;
+    }
+    
+    /**
+     * Sets the {@code description} field to a new value
+     * 
+     * @param description the new value for the shift description
+     */
+    public void setDescription(String description){
+        this.description = description;
+    }
+    
+    /**
+     * Sets the {@code defaultschedule} field to a new value
+     * 
+     * @param defaultschedule the new value for the default schedule rule set
+     */
+    public void setDefaultSchedule(DailySchedule defaultschedule){
+        this.defaultschedule = defaultschedule;
+    }
+    
+    /**
+     * Sets the {@code shiftduration} field to a new value
+     * 
+     * @param shiftduration the new value for the shift duration
+     */
+    public void setShiftDuration(Integer shiftduration){
+        this.shiftduration = shiftduration;
+    }
+    
+    /**
+     * Sets the {@code lunchduration} field to a new value
+     * 
+     * @param lunchduration the new value for the lunch duration
+     */
+    public void setLunchDuration(Integer lunchduration){
+        this.lunchduration = lunchduration;
+    }
 
     /**
      * Assigns a daily schedule to the specified day.
@@ -235,8 +280,7 @@ public class Shift implements Jsonable {
      * @param day the day whose schedule will be replaced
      * @param schedule the replacement daily schedule
      */
-    public void setDailySchedule(
-            DayOfWeek day, DailySchedule schedule) {
+    public void setDailySchedule(DayOfWeek day, DailySchedule schedule) {
 
         dailyschedules.put(String.valueOf(day.getValue()), schedule);
     }
